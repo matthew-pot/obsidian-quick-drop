@@ -1,0 +1,259 @@
+/* Quick Drop。色と線はテーマのCSS変数だけを使う（3.1、10.3）。 */
+
+/* 新規タブ：標準の中身の上に部品を置き、並びを縦に整える。標準の中身の構造には依存しない */
+.view-content.quick-drop-host {
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+/* ドロップゾーンと標準の中身を1つのまとまりとして縦の中央に置き、標準の操作（新規ノートなど）のすぐ上に来るようにする。
+   上下の余白は auto の margin で取る（中身が画面より長いときも上が切れない） */
+.view-content.quick-drop-host > :not(.quick-drop-panel) {
+  position: static;
+  flex: 0 0 auto;
+  height: auto;
+  min-height: 0;
+}
+.view-content.quick-drop-host > :first-child {
+  margin-top: auto;
+}
+.view-content.quick-drop-host > :last-child {
+  margin-bottom: auto;
+}
+
+.quick-drop-panel {
+  width: 100%;
+  max-width: 640px;
+  margin-left: auto;
+  margin-right: auto;
+  padding: var(--size-4-4) var(--size-4-4) 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-3);
+  flex: 0 0 auto;
+}
+
+/* 3.1 ドロップゾーン。周囲（--background-primary）と見分けがつくよう、面にアクセント色を薄く混ぜる。
+   color-mix が使えない環境では、その前の行の色（--background-secondary）になる */
+.quick-drop-zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--size-4-2);
+  min-height: 160px;
+  border: 1px solid var(--text-faint);
+  border-color: color-mix(in srgb, var(--interactive-accent) 55%, var(--text-faint));
+  border-radius: var(--radius-l);
+  background-color: var(--background-secondary);
+  background-color: color-mix(in srgb, var(--interactive-accent) 10%, var(--background-secondary));
+  color: var(--text-normal);
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+.quick-drop-zone.is-dragover {
+  border-color: var(--interactive-accent);
+  box-shadow: 0 0 0 1px var(--interactive-accent);
+  background-color: var(--background-modifier-hover);
+  background-color: color-mix(in srgb, var(--interactive-accent) 25%, var(--background-secondary));
+}
+.quick-drop-zone.is-dragover > * {
+  pointer-events: none;
+}
+/* 「+」の円は、アクセント色を6割に抑えた中間の濃さにする（原色の塗りは濃すぎ、2割は薄すぎた） */
+.quick-drop-zone .quick-drop-add.clickable-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background-color: var(--interactive-accent);
+  background-color: color-mix(in srgb, var(--interactive-accent) 60%, var(--background-primary));
+  color: var(--text-on-accent);
+  opacity: 1;
+  --icon-size: var(--icon-l);
+  --icon-color: var(--text-on-accent);
+}
+.quick-drop-zone .quick-drop-add.clickable-icon:hover {
+  background-color: var(--interactive-accent);
+  background-color: color-mix(in srgb, var(--interactive-accent) 75%, var(--background-primary));
+  color: var(--text-on-accent);
+}
+.quick-drop-zone .quick-drop-add.clickable-icon .svg-icon {
+  color: var(--text-on-accent);
+  stroke: currentColor;
+}
+.quick-drop-hint {
+  color: var(--text-normal);
+  font-size: var(--font-ui-small);
+}
+.quick-drop-panel.is-mobile .quick-drop-zone {
+  min-height: 112px;
+}
+.quick-drop-panel.is-mobile .quick-drop-zone .quick-drop-add.clickable-icon {
+  width: 56px;
+  height: 56px;
+}
+
+.quick-drop-file-input {
+  display: none;
+}
+
+/* 3.2 保留リスト */
+.quick-drop-pending {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-2-2);
+}
+.quick-drop-pending.is-empty {
+  display: none;
+}
+.quick-drop-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--size-4-2);
+  padding: var(--size-2-2) var(--size-4-2);
+  border-radius: var(--radius-s);
+  background-color: var(--background-secondary);
+  font-size: var(--font-ui-small);
+}
+.quick-drop-item-icon {
+  display: inline-flex;
+  color: var(--text-muted);
+}
+.quick-drop-item-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.quick-drop-item-size {
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+}
+.quick-drop-item.is-error {
+  background-color: rgba(var(--color-red-rgb), 0.12);
+}
+.quick-drop-item-error {
+  flex-basis: 100%;
+  color: var(--text-error);
+}
+.quick-drop-badge {
+  padding: 0 var(--size-2-3);
+  border-radius: var(--radius-s);
+  background-color: var(--background-modifier-hover);
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+
+/* 入力欄 */
+.quick-drop-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-2);
+}
+.quick-drop-merge {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-2);
+  font-size: var(--font-ui-small);
+}
+.quick-drop-field {
+  display: grid;
+  grid-template-columns: 5em 1fr;
+  align-items: center;
+  gap: var(--size-4-2);
+}
+.quick-drop-label {
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+}
+.quick-drop-field input[type="text"] {
+  width: 100%;
+}
+.quick-drop-field input.is-invalid {
+  border-color: var(--text-error);
+}
+.quick-drop-tag-error {
+  margin-left: calc(5em + var(--size-4-2));
+  color: var(--text-error);
+  font-size: var(--font-ui-smaller);
+}
+.quick-drop-tag-error:empty {
+  display: none;
+}
+
+/* 3.3 タイトル欄のマスク */
+.quick-drop-title-wrap {
+  position: relative;
+}
+.quick-drop-mask {
+  display: none;
+  position: absolute;
+  inset: 0;
+  align-items: center;
+  padding: 0 var(--size-4-2);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--input-radius);
+  background-color: var(--background-secondary);
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.quick-drop-title-wrap.is-masked .quick-drop-mask {
+  display: flex;
+}
+.quick-drop-title-wrap.is-masked input,
+.quick-drop-title-wrap.is-masked input::placeholder {
+  color: transparent;
+}
+
+.quick-drop-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--size-4-2);
+}
+.quick-drop-progress {
+  margin-right: auto;
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+}
+
+/* 撮影・録音 */
+.quick-drop-capture {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-3);
+}
+.quick-drop-capture .quick-drop-badge {
+  align-self: flex-start;
+}
+.quick-drop-capture-status:empty {
+  display: none;
+}
+.quick-drop-video,
+.quick-drop-still {
+  width: 100%;
+  max-height: 60vh;
+  border-radius: var(--radius-m);
+  background-color: var(--background-secondary);
+  object-fit: contain;
+}
+.quick-drop-time {
+  font-size: var(--font-ui-large);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.quick-drop-time.is-recording {
+  color: var(--text-error);
+}
+.quick-drop-audio {
+  width: 100%;
+}
+
+.quick-drop-view .quick-drop-panel {
+  padding-top: var(--size-4-8);
+}

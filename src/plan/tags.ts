@@ -1,0 +1,42 @@
+// 5.3 タグの解釈。純粋関数。
+
+export interface TagParseResult {
+  /** 有効なタグ（先頭の # なし、入力順、大文字小文字だけの重複は先のものを残す） */
+  tags: string[];
+  /** 無効なタグ（入力されたままの形） */
+  invalid: string[];
+}
+
+const SEPARATORS = /[\s　,、，]+/u;
+const ALLOWED = /^[\p{L}\p{M}\p{N}_\-/]+$/u;
+const NON_DIGIT = /[^\p{Nd}/]/u;
+
+/**
+ * Obsidianの公式ヘルプの条件：文字、数字、_、-、/ からなり、数字以外を1文字以上含み、
+ * 空白を含まない。加えて、/ で区切った各部分が空でないこと。
+ */
+export function isValidTag(tag: string): boolean {
+  if (!ALLOWED.test(tag)) return false;
+  if (!NON_DIGIT.test(tag)) return false;
+  return tag.split("/").every((part) => part.length > 0);
+}
+
+export function parseTags(input: string): TagParseResult {
+  const tags: string[] = [];
+  const invalid: string[] = [];
+  const seen = new Set<string>();
+  for (const token of input.normalize("NFC").split(SEPARATORS)) {
+    if (token === "") continue;
+    const tag = token.replace(/^[#＃]/u, "");
+    if (tag === "") continue; // 「#」だけの入力は無視する
+    if (!isValidTag(tag)) {
+      invalid.push(token);
+      continue;
+    }
+    const key = tag.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    tags.push(tag);
+  }
+  return { tags, invalid };
+}

@@ -283,9 +283,58 @@ export class FakeApp {
 // 型だけを使うもの
 export class Plugin extends Component {}
 export class ItemView extends Component {}
-export class PluginSettingTab {}
-export class Setting {}
-export class AbstractInputSuggest {}
+// ---- 設定画面（設定の行を記録するだけ） ----
+/** requireApiVersion() が返す値。試験で切り替える */
+export const mockApi = { atLeast113: false };
+export function requireApiVersion(_version: string): boolean {
+  return mockApi.atLeast113;
+}
+export class PluginSettingTab {
+  containerEl: HTMLElement = document.createElement("div");
+  refreshed = 0;
+  constructor(public app: unknown, public plugin: unknown) {}
+  refreshDomState() {
+    this.refreshed++;
+  }
+}
+/** 部品の操作を記録する。onChange で渡された関数は change() で呼べる */
+class FakeControl {
+  value: unknown;
+  options: string[] = [];
+  change: (v: unknown) => unknown = () => undefined;
+  inputEl = document.createElement("input");
+  setValue(v: unknown) { this.value = v; return this; }
+  setPlaceholder() { return this; }
+  setDefaultFormat() { return this; }
+  addOption(v: string) { this.options.push(v); return this; }
+  onChange(fn: (v: unknown) => unknown) { this.change = fn; return this; }
+}
+export class Setting {
+  name = "";
+  desc = "";
+  controls: { kind: string; control: FakeControl }[] = [];
+  constructor(containerEl?: HTMLElement) {
+    if (containerEl) {
+      ((containerEl as unknown as { __settings?: Setting[] }).__settings ??= []).push(this);
+    }
+  }
+  setName(n: string) { this.name = n; return this; }
+  setDesc(d: string) { this.desc = d; return this; }
+  private add(kind: string, cb: (c: FakeControl) => unknown) {
+    const control = new FakeControl();
+    cb(control);
+    this.controls.push({ kind, control });
+    return this;
+  }
+  addToggle(cb: (c: FakeControl) => unknown) { return this.add("toggle", cb); }
+  addText(cb: (c: FakeControl) => unknown) { return this.add("text", cb); }
+  addMomentFormat(cb: (c: FakeControl) => unknown) { return this.add("moment", cb); }
+  addDropdown(cb: (c: FakeControl) => unknown) { return this.add("dropdown", cb); }
+}
+export class AbstractInputSuggest {
+  constructor(public app: unknown, public inputEl: HTMLInputElement) {}
+  close() {}
+}
 export type App = FakeApp;
 export type WorkspaceLeaf = unknown;
 export type View = unknown;

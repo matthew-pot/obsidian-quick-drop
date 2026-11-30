@@ -10,8 +10,8 @@ function isHtmlElement(el: unknown): el is HTMLElement {
   if (!el || typeof el !== "object") return false;
   if (el instanceof HTMLElement) return true;
   // 別ウィンドウに切り出したタブの要素は、そのウィンドウの HTMLElement で判定する
-  const win = (el as { win?: Window & typeof globalThis }).win;
-  return !!win && el instanceof win.HTMLElement;
+  const ctor = (el as { win?: { HTMLElement?: typeof HTMLElement } }).win?.HTMLElement;
+  return typeof ctor === "function" && el instanceof ctor;
 }
 
 export class NewTabInjector {

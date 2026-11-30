@@ -46,7 +46,6 @@
   border-color: color-mix(in srgb, var(--interactive-accent) 55%, var(--text-faint));
   border-radius: var(--radius-l);
   background-color: var(--background-secondary);
-  background-color: color-mix(in srgb, var(--interactive-accent) 10%, var(--background-secondary));
   color: var(--text-normal);
   transition: border-color 120ms ease, background-color 120ms ease;
 }
@@ -54,7 +53,6 @@
   border-color: var(--interactive-accent);
   box-shadow: 0 0 0 1px var(--interactive-accent);
   background-color: var(--background-modifier-hover);
-  background-color: color-mix(in srgb, var(--interactive-accent) 25%, var(--background-secondary));
 }
 .quick-drop-zone.is-dragover > * {
   pointer-events: none;
@@ -65,7 +63,6 @@
   height: 48px;
   border-radius: 50%;
   background-color: var(--interactive-accent);
-  background-color: color-mix(in srgb, var(--interactive-accent) 60%, var(--background-primary));
   color: var(--text-on-accent);
   opacity: 1;
   --icon-size: var(--icon-l);
@@ -73,8 +70,23 @@
 }
 .quick-drop-zone .quick-drop-add.clickable-icon:hover {
   background-color: var(--interactive-accent);
-  background-color: color-mix(in srgb, var(--interactive-accent) 75%, var(--background-primary));
   color: var(--text-on-accent);
+}
+/* 面の色はアクセント色を混ぜて作る。color-mix() に対応しない環境では、上の単色のままにする
+   （同じ規則の中で background-color を2回書く代替の書き方をやめ、@supports で分けた） */
+@supports (background-color: color-mix(in srgb, red 50%, blue)) {
+  .quick-drop-zone {
+    background-color: color-mix(in srgb, var(--interactive-accent) 10%, var(--background-secondary));
+  }
+  .quick-drop-zone.is-dragover {
+    background-color: color-mix(in srgb, var(--interactive-accent) 25%, var(--background-secondary));
+  }
+  .quick-drop-zone .quick-drop-add.clickable-icon {
+    background-color: color-mix(in srgb, var(--interactive-accent) 60%, var(--background-primary));
+  }
+  .quick-drop-zone .quick-drop-add.clickable-icon:hover {
+    background-color: color-mix(in srgb, var(--interactive-accent) 75%, var(--background-primary));
+  }
 }
 .quick-drop-zone .quick-drop-add.clickable-icon .svg-icon {
   color: var(--text-on-accent);

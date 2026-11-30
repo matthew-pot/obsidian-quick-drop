@@ -7,7 +7,8 @@ export interface TagParseResult {
   invalid: string[];
 }
 
-const SEPARATORS = /[\s　,、，]+/u;
+// \u3000 は全角の空白（\s にも含まれるが、区切りとして明示する）
+const SEPARATORS = /[\s\u3000,、，]+/u;
 const ALLOWED = /^[\p{L}\p{M}\p{N}_\-/]+$/u;
 const NON_DIGIT = /[^\p{Nd}/]/u;
 

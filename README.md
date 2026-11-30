@@ -2,7 +2,7 @@
 
 Drop files onto Obsidian's new tab — or take a photo or record audio — and they become a note with a title and tags.
 
-> Status: 0.1.0, the first release. Not yet in the community plugin list.
+> Status: 0.1.1. Under review for the community plugin list.
 
 ## Installation
 
@@ -44,6 +44,7 @@ Only the English and Japanese texts have been reviewed by a person. Corrections 
 npm install
 npm test            # unit, integration and UI smoke tests (no Obsidian needed)
 npm run typecheck
+npm run lint        # ESLint with eslint-plugin-obsidianmd (the rules of the community review)
 npm run lint:rules  # plugin guideline checks (no innerHTML, no el.style, …)
 node esbuild.config.mjs once   # development build (adds a diagnostics command for testing on devices)
 npm run build       # production build

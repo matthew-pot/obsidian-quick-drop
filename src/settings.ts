@@ -1,6 +1,14 @@
 // 7章：設定項目と設定画面。
 
-import { AbstractInputSuggest, PluginSettingTab, Setting, TFolder, type App } from "obsidian";
+import {
+  AbstractInputSuggest,
+  PluginSettingTab,
+  requireApiVersion,
+  Setting,
+  TFolder,
+  type App,
+  type SettingDefinitionItem,
+} from "obsidian";
 import type QuickDropPlugin from "./main";
 
 export type OpenAfter = "single" | "first" | "never";
@@ -96,6 +104,14 @@ class FolderSuggest extends AbstractInputSuggest<TFolder> {
   }
 }
 
+interface SettingRow {
+  name: string;
+  desc: string;
+  /** 表示するかどうか。無ければ常に表示する */
+  visible?: () => boolean;
+  build: (setting: Setting) => void;
+}
+
 export class QuickDropSettingTab extends PluginSettingTab {
   constructor(
     app: App,
@@ -104,118 +120,56 @@ export class QuickDropSettingTab extends PluginSettingTab {
     super(app, plugin);
   }
 
-  display(): void {
+  /** Obsidian 1.13.0 以降：宣言型で描画され、設定の検索の対象になる。 */
+  override getSettingDefinitions(): SettingDefinitionItem[] {
+    return this.rows().map((row) => ({
+      name: row.name,
+      desc: row.desc,
+      visible: row.visible,
+      render: (setting: Setting) => QuickDropSettingTab.applyRow(setting, row),
+    }));
+  }
+
+  /** Obsidian 1.13.0 より前（getSettingDefinitions() が呼ばれない版）の描画。行の定義は共通。 */
+  override display(): void {
     const { containerEl } = this;
+    containerEl.empty();
+    for (const row of this.rows()) {
+      if (row.visible && !row.visible()) continue;
+      QuickDropSettingTab.applyRow(new Setting(containerEl), row);
+    }
+  }
+
+  private static applyRow(setting: Setting, row: SettingRow): void {
+    setting.setName(row.name).setDesc(row.desc);
+    row.build(setting);
+  }
+
+  /** 他の行の表示・非表示が変わったときに呼ぶ。 */
+  private refreshVisibility(): void {
+    if (requireApiVersion("1.13.0")) this.refreshDomState();
+    else this.display();
+  }
+
+  private rows(): SettingRow[] {
     const { t } = this.plugin;
     const s = this.plugin.settings;
     const save = async () => this.plugin.saveSettings();
-    containerEl.empty();
 
-    new Setting(containerEl)
-      .setName(t("settings.showInNewTab"))
-      .setDesc(t("settings.showInNewTabDesc"))
-      .addToggle((c) =>
-        c.setValue(s.showInNewTab).onChange(async (v) => {
-          s.showInNewTab = v;
+    const toggle = (get: () => boolean, set: (v: boolean) => void, after?: () => void) => (setting: Setting) =>
+      setting.addToggle((c) =>
+        c.setValue(get()).onChange(async (v) => {
+          set(v);
           await save();
+          after?.();
         }),
       );
 
-    new Setting(containerEl)
-      .setName(t("settings.createOnDrop"))
-      .setDesc(t("settings.createOnDropDesc"))
-      .addToggle((c) =>
-        c.setValue(s.createOnDrop).onChange(async (v) => {
-          s.createOnDrop = v;
-          await save();
-        }),
-      );
-
-    new Setting(containerEl)
-      .setName(t("settings.mergeDefault"))
-      .setDesc(t("settings.mergeDefaultDesc"))
-      .addToggle((c) =>
-        c.setValue(s.mergeDefault).onChange(async (v) => {
-          s.mergeDefault = v;
-          await save();
-        }),
-      );
-
-    new Setting(containerEl)
-      .setName(t("settings.noteFolder"))
-      .setDesc(t("settings.noteFolderDesc"))
-      .addText((c) => {
-        c.setPlaceholder(t("settings.noteFolderPlaceholder"))
-          .setValue(s.noteFolder)
-          .onChange(async (v) => {
-            s.noteFolder = v.trim();
-            await save();
-          });
-        new FolderSuggest(this.app, c.inputEl, async (path) => {
-          s.noteFolder = path;
-          await save();
-        });
-      });
-
-    new Setting(containerEl)
-      .setName(t("settings.autoTitle"))
-      .setDesc(t("settings.autoTitleDesc"))
-      .addMomentFormat((c) =>
-        c
-          .setDefaultFormat(DEFAULT_SETTINGS.autoTitleFormat)
-          .setValue(s.autoTitleFormat)
-          .onChange(async (v) => {
-            s.autoTitleFormat = v.trim() || DEFAULT_SETTINGS.autoTitleFormat;
-            await save();
-          }),
-      );
-
-    new Setting(containerEl)
-      .setName(t("settings.created"))
-      .setDesc(t("settings.createdDesc"))
-      .addToggle((c) =>
-        c.setValue(s.writeCreated).onChange(async (v) => {
-          s.writeCreated = v;
-          await save();
-          this.display();
-        }),
-      );
-
-    if (s.writeCreated) {
-      new Setting(containerEl)
-        .setName(t("settings.createdFormat"))
-        .setDesc(t("settings.createdFormatDesc"))
-        .addMomentFormat((c) =>
-          c
-            .setDefaultFormat(DEFAULT_SETTINGS.createdFormat)
-            .setValue(s.createdFormat)
-            .onChange(async (v) => {
-              s.createdFormat = v.trim() || DEFAULT_SETTINGS.createdFormat;
-              await save();
-            }),
-        );
-    }
-
-    new Setting(containerEl)
-      .setName(t("settings.openAfter"))
-      .setDesc(t("settings.openAfterDesc"))
-      .addDropdown((c) =>
-        c
-          .addOption("single", t("settings.openSingle"))
-          .addOption("first", t("settings.openFirst"))
-          .addOption("never", t("settings.openNever"))
-          .setValue(s.openAfter)
-          .onChange(async (v) => {
-            s.openAfter = v as OpenAfter;
-            await save();
-          }),
-      );
-
-    const numberSetting = (name: string, desc: string, get: () => number, set: (n: number) => void) =>
-      new Setting(containerEl)
-        .setName(name)
-        .setDesc(desc)
-        .addText((c) => {
+    const numberRow = (name: string, desc: string, get: () => number, set: (n: number) => void): SettingRow => ({
+      name,
+      desc,
+      build: (setting) =>
+        setting.addText((c) => {
           c.inputEl.type = "number";
           c.inputEl.min = "1";
           c.setValue(String(get())).onChange(async (v) => {
@@ -225,10 +179,99 @@ export class QuickDropSettingTab extends PluginSettingTab {
               await save();
             }
           });
-        });
+        }),
+    });
 
-    numberSetting(t("settings.largeDesktop"), t("settings.largeDesc"), () => s.largeFileMbDesktop, (n) => (s.largeFileMbDesktop = n));
-    numberSetting(t("settings.largeMobile"), t("settings.largeDesc"), () => s.largeFileMbMobile, (n) => (s.largeFileMbMobile = n));
-    numberSetting(t("settings.bulk"), t("settings.bulkDesc"), () => s.bulkThreshold, (n) => (s.bulkThreshold = n));
+    return [
+      {
+        name: t("settings.showInNewTab"),
+        desc: t("settings.showInNewTabDesc"),
+        build: toggle(() => s.showInNewTab, (v) => (s.showInNewTab = v)),
+      },
+      {
+        name: t("settings.createOnDrop"),
+        desc: t("settings.createOnDropDesc"),
+        build: toggle(() => s.createOnDrop, (v) => (s.createOnDrop = v)),
+      },
+      {
+        name: t("settings.mergeDefault"),
+        desc: t("settings.mergeDefaultDesc"),
+        build: toggle(() => s.mergeDefault, (v) => (s.mergeDefault = v)),
+      },
+      {
+        name: t("settings.noteFolder"),
+        desc: t("settings.noteFolderDesc"),
+        build: (setting) =>
+          setting.addText((c) => {
+            c.setPlaceholder(t("settings.noteFolderPlaceholder"))
+              .setValue(s.noteFolder)
+              .onChange(async (v) => {
+                s.noteFolder = v.trim();
+                await save();
+              });
+            new FolderSuggest(this.app, c.inputEl, (path) => {
+              s.noteFolder = path;
+              void save();
+            });
+          }),
+      },
+      {
+        name: t("settings.autoTitle"),
+        desc: t("settings.autoTitleDesc"),
+        build: (setting) =>
+          setting.addMomentFormat((c) =>
+            c
+              .setDefaultFormat(DEFAULT_SETTINGS.autoTitleFormat)
+              .setValue(s.autoTitleFormat)
+              .onChange(async (v) => {
+                s.autoTitleFormat = v.trim() || DEFAULT_SETTINGS.autoTitleFormat;
+                await save();
+              }),
+          ),
+      },
+      {
+        name: t("settings.created"),
+        desc: t("settings.createdDesc"),
+        build: toggle(
+          () => s.writeCreated,
+          (v) => (s.writeCreated = v),
+          () => this.refreshVisibility(),
+        ),
+      },
+      {
+        name: t("settings.createdFormat"),
+        desc: t("settings.createdFormatDesc"),
+        visible: () => s.writeCreated,
+        build: (setting) =>
+          setting.addMomentFormat((c) =>
+            c
+              .setDefaultFormat(DEFAULT_SETTINGS.createdFormat)
+              .setValue(s.createdFormat)
+              .onChange(async (v) => {
+                s.createdFormat = v.trim() || DEFAULT_SETTINGS.createdFormat;
+                await save();
+              }),
+          ),
+      },
+      {
+        name: t("settings.openAfter"),
+        desc: t("settings.openAfterDesc"),
+        build: (setting) =>
+          setting.addDropdown((c) =>
+            c
+              .addOption("single", t("settings.openSingle"))
+              .addOption("first", t("settings.openFirst"))
+              .addOption("never", t("settings.openNever"))
+              .setValue(s.openAfter)
+              .onChange(async (v) => {
+                s.openAfter = v as OpenAfter;
+                await save();
+              }),
+          ),
+      },
+      numberRow(t("settings.largeDesktop"), t("settings.largeDesc"), () => s.largeFileMbDesktop, (n) => (s.largeFileMbDesktop = n)),
+      numberRow(t("settings.largeMobile"), t("settings.largeDesc"), () => s.largeFileMbMobile, (n) => (s.largeFileMbMobile = n)),
+      numberRow(t("settings.bulk"), t("settings.bulkDesc"), () => s.bulkThreshold, (n) => (s.bulkThreshold = n)),
+    ];
   }
 }

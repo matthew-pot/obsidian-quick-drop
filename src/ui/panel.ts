@@ -1,6 +1,6 @@
 // 3章の画面：ドロップゾーン、保留リスト、入力欄。新規タブにも専用タブにも同じ部品を載せる（10.1）。
 
-import { Component, Menu, moment, Notice, Platform, setIcon, type WorkspaceLeaf } from "obsidian";
+import { Component, Menu, Notice, Platform, setIcon, type WorkspaceLeaf } from "obsidian";
 import { CameraModal } from "../capture/camera";
 import { extensionForMime } from "../capture/media";
 import { RecorderModal } from "../capture/recorder";
@@ -12,6 +12,7 @@ import { buildPlan, fingerprint, isTitleMasked, largeItems, type PlanItem } from
 import { parseTags } from "../plan/tags";
 import { CodedError, errorMessage, executePlan, type ErrorCode, type UnitResult } from "../run/execute";
 import { ensureFolder, namesInFolder, ObsidianPort, saveCapture } from "../run/obsidianPort";
+import { formatNow } from "../time";
 import { choose } from "./confirm";
 
 declare const __QD_DEV__: boolean;
@@ -323,7 +324,7 @@ export class DropPanel extends Component {
 
   /** 撮影・録音したものを、その時点でVaultに保存して保留リストに入れる（4.5）。 */
   async saveCaptured(blob: Blob, word: CaptureWord, ext: string): Promise<void> {
-    const stamp = moment().format("YYYY-MM-DD HHmmss");
+    const stamp = formatNow("YYYY-MM-DD HHmmss");
     const { base, ext: e } = makeName(`${this.t(word)} ${stamp}`, ext, stamp);
     let file;
     try {
@@ -469,7 +470,7 @@ export class DropPanel extends Component {
         merge,
         // マスク中のタイトルは使わない。すぐ作成では入力を渡し、使わなかったことを知らせる（5.7）
         title: masked && !instant ? "" : this.titleInput.value,
-        autoTitle: moment().format(settings.autoTitleFormat),
+        autoTitle: formatNow(settings.autoTitleFormat),
         existingNames: namesInFolder(app, folder),
       });
 
@@ -486,7 +487,7 @@ export class DropPanel extends Component {
       results = await executePlan(port, plan, {
         noteFolder: folder,
         tags: parsed.tags,
-        created: settings.writeCreated ? moment().format(settings.createdFormat) : null,
+        created: settings.writeCreated ? formatNow(settings.createdFormat) : null,
         order: this.plugin.creationOrder,
         onProgress: (done, total) => this.setProgress(done, total),
       });

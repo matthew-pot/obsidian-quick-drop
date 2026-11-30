@@ -1,11 +1,12 @@
 // 段階0の技術検証（11章）を実機で行うためのコマンド。開発版にだけ入る。
 // 結果をノートに書き出す。手で確かめる項目はチェックリストとして並べる。
 
-import { getLanguage, moment, normalizePath, Notice, Platform } from "obsidian";
+import { getLanguage, normalizePath, Notice, Platform } from "obsidian";
 import { RECORDING_CANDIDATES } from "../capture/media";
 import type QuickDropPlugin from "../main";
 import { joinPath } from "../run/execute";
 import { ensureFolder } from "../run/obsidianPort";
+import { formatNow } from "../time";
 import { EMPTY_VIEW_TYPE } from "../ui/injector";
 
 function line(label: string, value: unknown): string {
@@ -62,7 +63,7 @@ export function registerDiagnostics(plugin: QuickDropPlugin): void {
       const devices = await win.navigator.mediaDevices?.enumerateDevices?.().catch(() => []);
       const emptyLeaves = app.workspace.getLeavesOfType(EMPTY_VIEW_TYPE);
       const report = [
-        `# Quick Drop 技術検証 ${moment().format("YYYY-MM-DD HH:mm:ss")}`,
+        `# Quick Drop 技術検証 ${formatNow("YYYY-MM-DD HH:mm:ss")}`,
         "",
         "## 環境",
         line("getLanguage()", getLanguage()),
@@ -108,7 +109,7 @@ export function registerDiagnostics(plugin: QuickDropPlugin): void {
         "- [ ] 100MB級のファイルを保存できる",
         "",
       ].join("\n");
-      const path = normalizePath(`Quick Drop 技術検証 ${moment().format("YYYY-MM-DD HHmmss")}.md`);
+      const path = normalizePath(`Quick Drop 技術検証 ${formatNow("YYYY-MM-DD HHmmss")}.md`);
       const file = await app.vault.create(path, report);
       await app.workspace.getLeaf("tab").openFile(file);
       new Notice("Quick Drop：技術検証レポートを作成しました");

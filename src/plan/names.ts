@@ -7,7 +7,8 @@ const MAX_EXT_BYTES = 32;
 /** 最後の手段の名前。自動タイトルの書式自体が空になった場合だけに使う。 */
 const LAST_RESORT = "Untitled";
 
-const FORBIDDEN = /[\\/:*?"<>|#^[\]\u0000-\u001f\u007f]/g;
+// 制御文字は \p{Cc}（U+0000〜U+001F、U+007F〜U+009F）で指定する
+const FORBIDDEN = /[\\/:*?"<>|#^[\]\p{Cc}]/gu;
 const RESERVED = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i;
 
 const encoder = new TextEncoder();

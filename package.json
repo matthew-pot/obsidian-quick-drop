@@ -1,6 +1,6 @@
 {
   "name": "obsidian-quick-drop",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Drop files onto the new tab to turn them into notes.",
   "main": "main.js",
   "private": true,
@@ -9,19 +9,22 @@
     "build": "tsc --noEmit --skipLibCheck && node esbuild.config.mjs production",
     "typecheck": "tsc --noEmit --skipLibCheck",
     "test": "vitest run",
-    "lint:rules": "node scripts/check-rules.mjs"
+    "lint:rules": "node scripts/check-rules.mjs",
+    "lint": "eslint ."
   },
   "author": "Matthew",
   "license": "MIT",
   "devDependencies": {
     "@types/node": "^22.20.7",
-    "builtin-modules": "^3.3.0",
     "esbuild": "^0.24.2",
+    "eslint": "^9.39.5",
+    "eslint-plugin-obsidianmd": "^0.6.0",
     "jsdom": "^25.0.1",
     "moment": "2.30",
     "obsidian": "^1.14.4",
     "tslib": "^2.9.1",
     "typescript": "^5.9.3",
+    "typescript-eslint": "^8.74.0",
     "vitest": "^2.1.9"
   }
 }

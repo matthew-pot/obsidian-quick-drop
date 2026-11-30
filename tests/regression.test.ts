@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { FakeApp } from "./obsidian-mock";
 import { buildPlan } from "../src/plan/plan";
-import { errorMessage, executePlan, type VaultPort } from "../src/run/execute";
+import { errorMessage, executePlan } from "../src/run/execute";
 import { ObsidianPort, resolveNoteFolder, saveCapture, namesInFolder } from "../src/run/obsidianPort";
 import { DEFAULT_SETTINGS, sanitizeSettings } from "../src/settings";
 
@@ -20,7 +20,7 @@ describe("実行", () => {
     const src = { text: async () => "﻿---\ntitle: x\n---\n本文", arrayBuffer: async () => new ArrayBuffer(0) } as unknown as File;
     const port = new ObsidianPort(app as never, () => src);
     const plan = buildPlan({ items: [{ id: "1", name: "m.md", mime: "", size: 1 }], merge: false, title: "", autoTitle: "t", existingNames: [] });
-    const r = await executePlan(port as VaultPort, plan, { noteFolder: "", tags: [], created: null, order: "note-first" });
+    const r = await executePlan(port, plan, { noteFolder: "", tags: [], created: null, order: "note-first" });
     expect(r[0]!.ok).toBe(true);
     expect(app.text("m.md")!.includes("﻿")).toBe(false);
   });
@@ -30,7 +30,7 @@ describe("実行", () => {
     const src = { arrayBuffer: async () => new ArrayBuffer(3) } as unknown as File;
     const port = new ObsidianPort(app as never, () => src);
     const plan = buildPlan({ items: [{ id: "1", name: "p.png", mime: "", size: 3 }], merge: false, title: "", autoTitle: "t", existingNames: [] });
-    await executePlan(port as VaultPort, plan, { noteFolder: "A/B", tags: [], created: null, order: "note-first" });
+    await executePlan(port, plan, { noteFolder: "A/B", tags: [], created: null, order: "note-first" });
     expect(app.lastAttachmentSource).toEqual(["A/B/p.md"]);
     expect(app.files.has("A/B/p.md")).toBe(true);
   });

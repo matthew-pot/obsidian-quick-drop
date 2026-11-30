@@ -25,7 +25,7 @@ class FakeRecorder extends EventTarget {
 const tracks = { stopped: 0 };
 const flush = async () => { for (let i = 0; i < 10; i++) await new Promise((r) => setTimeout(r, 0)); };
 const btn = (m: RecorderModal, text: string) =>
-  [...m.contentEl.querySelectorAll("button")].find((b) => b.textContent === text) as HTMLButtonElement | undefined;
+  [...m.contentEl.querySelectorAll("button")].find((b) => b.textContent === text);
 
 let used: Blob[]; let closed: number; let failSave = false;
 function open() {

@@ -20,7 +20,7 @@ class FakeVault implements VaultPort {
   async readBinary(id: string) {
     this.check("read", id);
     if (!this.sources.has(id)) throw new Error("gone");
-    return new TextEncoder().encode(this.sources.get(id)).buffer as ArrayBuffer;
+    return new TextEncoder().encode(this.sources.get(id)).buffer;
   }
   async readText(id: string) {
     this.check("read", id);

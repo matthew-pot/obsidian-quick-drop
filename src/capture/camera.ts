@@ -122,7 +122,9 @@ export class CameraModal extends Modal {
       if (this.shooting || video.videoWidth === 0) return;
       this.shooting = true;
       shoot.disabled = true;
-      const canvas = this.contentEl.doc.createElement("canvas");
+      // 撮影した画面の文書で作り、すぐ外す（画面には出さない）
+      const canvas = this.contentEl.createEl("canvas");
+      canvas.detach();
       canvas.width = video.videoWidth;
       canvas.height = video.videoHeight;
       canvas.getContext("2d")?.drawImage(video, 0, 0);
@@ -166,22 +168,25 @@ export class CameraModal extends Modal {
       video.show();
       this.renderLive(video, buttons);
     });
-    use.addEventListener("click", async () => {
-      if (this.busy || !this.photo) return;
-      this.busy = true;
-      use.disabled = true;
-      retake.disabled = true;
-      try {
-        await this.onUse(this.photo);
-        this.close();
-      } catch (e) {
-        new Notice(t("notice.saveFailed", { error: errorMessage(e) }));
-        use.disabled = false;
-        retake.disabled = false;
-      } finally {
-        this.busy = false;
-      }
-    });
+    use.addEventListener("click", () => void this.usePhoto(use, retake));
+  }
+
+  private async usePhoto(use: HTMLButtonElement, retake: HTMLButtonElement): Promise<void> {
+    if (this.busy || !this.photo) return;
+    const { t } = this.i18n;
+    this.busy = true;
+    use.disabled = true;
+    retake.disabled = true;
+    try {
+      await this.onUse(this.photo);
+      this.close();
+    } catch (e) {
+      new Notice(t("notice.saveFailed", { error: errorMessage(e) }));
+      use.disabled = false;
+      retake.disabled = false;
+    } finally {
+      this.busy = false;
+    }
   }
 
   onClose(): void {

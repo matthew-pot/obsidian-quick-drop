@@ -140,8 +140,14 @@ describe("8章 言語の解決", () => {
     ["zh-tw", "zh-TW"],
     ["ko", "ko"],
     ["pt-BR", "pt-BR"],
+    ["id", "id"],
+    ["tr", "tr"],
+    ["uk", "uk"],
+    ["vi", "vi"],
+    ["ru", "ru"],
+    ["RU", "ru"],
     ["pt", "en"],
-    ["ru", "en"],
+    ["pl", "en"],
     ["", "en"],
   ])("%s → %s", (code, expected) => {
     expect(resolveLocale(code)).toBe(expected);

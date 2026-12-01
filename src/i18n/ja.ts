@@ -20,7 +20,7 @@ export const ja: Dictionary = {
   "title.placeholder": "空ならファイル名",
   "title.mask": "タイトルは各ファイル名から自動で付きます",
   "tags.label": "タグ",
-  "tags.placeholder": "#旅行 #2026年",
+  "tags.placeholder": "#旅行 #仕事/会議",
   "tags.invalid": "使えないタグ：{tags}",
   "button.clear": "すべて取り消す",
   "button.create": "ノートを作成",

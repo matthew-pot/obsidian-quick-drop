@@ -19,7 +19,7 @@ export const ptBR: Dictionary = {
   "title.placeholder": "Nome do arquivo se vazio",
   "title.mask": "Os títulos vêm do nome de cada arquivo",
   "tags.label": "Tags",
-  "tags.placeholder": "#viagem #2026",
+  "tags.placeholder": "#viagem #trabalho/reunião",
   "tags.invalid": "Tags inválidas: {tags}",
   "button.clear": "Limpar tudo",
   "button.create": "Criar nota",

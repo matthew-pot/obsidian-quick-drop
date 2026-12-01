@@ -19,7 +19,7 @@ export const ko: Dictionary = {
   "title.placeholder": "비워 두면 파일 이름",
   "title.mask": "제목은 각 파일 이름으로 자동 지정됩니다",
   "tags.label": "태그",
-  "tags.placeholder": "#여행 #2026",
+  "tags.placeholder": "#여행 #업무/회의",
   "tags.invalid": "사용할 수 없는 태그: {tags}",
   "button.clear": "모두 지우기",
   "button.create": "노트 만들기",

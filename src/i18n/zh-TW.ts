@@ -19,7 +19,7 @@ export const zhTW: Dictionary = {
   "title.placeholder": "留空則使用檔名",
   "title.mask": "標題將依各檔名自動產生",
   "tags.label": "標籤",
-  "tags.placeholder": "#旅行 #2026",
+  "tags.placeholder": "#旅行 #工作/會議",
   "tags.invalid": "無效的標籤：{tags}",
   "button.clear": "全部清除",
   "button.create": "建立筆記",

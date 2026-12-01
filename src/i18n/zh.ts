@@ -19,7 +19,7 @@ export const zh: Dictionary = {
   "title.placeholder": "留空则使用文件名",
   "title.mask": "标题将根据各文件名自动生成",
   "tags.label": "标签",
-  "tags.placeholder": "#旅行 #2026",
+  "tags.placeholder": "#旅行 #工作/会议",
   "tags.invalid": "无效的标签：{tags}",
   "button.clear": "全部清除",
   "button.create": "创建笔记",

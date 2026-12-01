@@ -19,7 +19,7 @@ export const de: Dictionary = {
   "title.placeholder": "Dateiname, wenn leer",
   "title.mask": "Die Titel ergeben sich aus den Dateinamen",
   "tags.label": "Tags",
-  "tags.placeholder": "#reise #2026",
+  "tags.placeholder": "#reise #arbeit/besprechung",
   "tags.invalid": "Ungültige Tags: {tags}",
   "button.clear": "Alles entfernen",
   "button.create": "Notiz erstellen",

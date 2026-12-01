@@ -1,7 +1,7 @@
 {
   "id": "quick-drop",
   "name": "Quick Drop",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "minAppVersion": "1.8.7",
   "description": "Drop files onto the new tab, or take a photo or record audio, to turn them into notes with a title and tags.",
   "author": "Matthew",

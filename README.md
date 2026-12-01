@@ -15,7 +15,7 @@ Download `main.js`, `manifest.json` and `styles.css` from the [latest release](h
 - **One file** → one note named after the file.
 - **Several files** with *Combine multiple files into one note* on → one note that embeds them all, titled with the date and time unless you type a title.
 - **Several files** with it off → one note per file, each named after its file. The title field is masked to show this.
-- Tags (`#travel #2026`) go into the note's `tags` property. `created` is added too (can be turned off).
+- Tags (`#travel #work/meeting`) go into the note's `tags` property. `created` is added too (can be turned off).
 - Images, audio, video and PDFs are embedded; other files are linked. Markdown files are imported as notes.
 - **Take photo** and **Record audio** work from the **+** menu or from commands (which you can put on the mobile toolbar). Photos and recordings are saved to your vault as soon as you press **Use**, so closing the tab never loses them.
 - Attachments follow your *Files & links* settings (attachment location, wikilinks or Markdown links).
@@ -35,7 +35,7 @@ Download `main.js`, `manifest.json` and `styles.css` from the [latest release](h
 
 ## Languages
 
-English, 日本語, 简体中文, 繁體中文, 한국어, Français, Deutsch, Español, Português (Brasil), Italiano — following Obsidian's language setting.
+English, Deutsch, Español, Français, Bahasa Indonesia, Italiano, 日本語, 한국어, Português (Brasil), Русский, Türkçe, Українська, Tiếng Việt, 简体中文, 繁體中文 — following Obsidian's language setting.
 Only the English and Japanese texts have been reviewed by a person. Corrections to the others are very welcome as issues or pull requests (`src/i18n/`).
 
 ## Development

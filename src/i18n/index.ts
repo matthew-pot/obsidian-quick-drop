@@ -1,14 +1,19 @@
 // 8章：文言の取得。Obsidianに依存しない（言語コードは呼び出し側が渡す）。
 
 import { de } from "./de";
-import { en, type Dictionary, type MessageKey } from "./en";
+import { en, type Dictionary, type MessageKey, type PluralForms } from "./en";
 import { es } from "./es";
 import { fr } from "./fr";
+import { id } from "./id";
 import { it } from "./it";
 import { ja } from "./ja";
 import { ko } from "./ko";
 import { resolveLocale, type Locale } from "./locale";
 import { ptBR } from "./pt-BR";
+import { ru } from "./ru";
+import { tr } from "./tr";
+import { uk } from "./uk";
+import { vi } from "./vi";
 import { zh } from "./zh";
 import { zhTW } from "./zh-TW";
 
@@ -23,6 +28,11 @@ const DICTIONARIES: Record<Locale, Partial<Dictionary>> = {
   es,
   "pt-BR": ptBR,
   it,
+  id,
+  tr,
+  uk,
+  vi,
+  ru,
 };
 
 export type Vars = Record<string, string | number>;
@@ -47,8 +57,9 @@ export class Translator {
       text = value;
     } else {
       const count = Number(vars.count ?? 0);
-      // 単数・複数の2形。「one」以外（many など）は「other」にする
-      text = this.plural.select(count) === "one" ? value.one : value.other;
+      // その言語の分類（one・few・many など）の形を使い、無ければ other にする
+      const forms = value as PluralForms;
+      text = forms[this.plural.select(count)] ?? forms.other;
     }
     return text.replace(/\{(\w+)\}/g, (m, name: string) => (name in vars ? String(vars[name]) : m));
   };

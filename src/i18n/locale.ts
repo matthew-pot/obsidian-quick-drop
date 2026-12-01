@@ -1,6 +1,9 @@
 // 8章：表示言語の解決。純粋関数。
 
-export const SUPPORTED_LOCALES = ["en", "ja", "zh", "zh-TW", "ko", "fr", "de", "es", "pt-BR", "it"] as const;
+// コードは Obsidian の公式翻訳リポジトリ（obsidianmd/obsidian-translations）の表記に合わせる
+export const SUPPORTED_LOCALES = [
+  "en", "ja", "zh", "zh-TW", "ko", "fr", "de", "es", "pt-BR", "it", "id", "tr", "uk", "vi", "ru",
+] as const;
 export type Locale = (typeof SUPPORTED_LOCALES)[number];
 
 /**

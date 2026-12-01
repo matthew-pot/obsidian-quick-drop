@@ -1,5 +1,6 @@
 // 英語の辞書。これを基準の型にする。英語の文言は文頭だけ大文字にする（Obsidianの指針）。
-// 件数を含む文言は { one, other } の2形を持つ。
+// 件数を含む文言は { one, other } の2形を持つ。他の言語は、その言語の複数形の分類
+// （Intl.PluralRules の few・many など）に合わせて形を足せる。
 
 export const en = {
   "view.title": "Quick Drop",
@@ -21,7 +22,7 @@ export const en = {
   "title.placeholder": "File name if left empty",
   "title.mask": "Titles come from each file name",
   "tags.label": "Tags",
-  "tags.placeholder": "#travel #2026",
+  "tags.placeholder": "#travel #work/meeting",
   "tags.invalid": "Invalid tags: {tags}",
   "button.clear": "Clear all",
   "button.create": "Create note",
@@ -112,7 +113,12 @@ export const en = {
 } as const;
 
 type Plural = { readonly one: string; readonly other: string };
+/**
+ * 他の言語の件数の文言。other は必須。one・few・many などは Intl.PluralRules の分類名で、
+ * その言語に必要な分だけ持つ（ウクライナ語は one・few・many・other）。
+ */
+export type PluralForms = { readonly other: string } & Partial<Record<Exclude<Intl.LDMLPluralRule, "other">, string>>;
 export type MessageKey = keyof typeof en;
 export type PluralKey = { [K in MessageKey]: (typeof en)[K] extends Plural ? K : never }[MessageKey];
 /** 他の言語の辞書の型。キーが欠けると型検査で検出される。件数の文言は1形でもよい。 */
-export type Dictionary = { [K in MessageKey]: (typeof en)[K] extends Plural ? Plural | string : string };
+export type Dictionary = { [K in MessageKey]: (typeof en)[K] extends Plural ? PluralForms | string : string };

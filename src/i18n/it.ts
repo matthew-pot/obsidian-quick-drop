@@ -19,7 +19,7 @@ export const it: Dictionary = {
   "title.placeholder": "Nome del file se vuoto",
   "title.mask": "I titoli derivano dal nome di ogni file",
   "tags.label": "Tag",
-  "tags.placeholder": "#viaggio #2026",
+  "tags.placeholder": "#viaggio #lavoro/riunione",
   "tags.invalid": "Tag non validi: {tags}",
   "button.clear": "Rimuovi tutto",
   "button.create": "Crea nota",

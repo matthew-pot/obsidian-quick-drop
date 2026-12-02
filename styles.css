@@ -228,6 +228,9 @@
   justify-content: flex-end;
   gap: var(--size-4-2);
 }
+.quick-drop-actions .quick-drop-settings {
+  color: var(--text-muted);
+}
 .quick-drop-progress {
   margin-right: auto;
   color: var(--text-muted);

@@ -28,6 +28,7 @@ export const ru: Dictionary = {
   "tags.invalid": "Недопустимые теги: {tags}",
   "button.clear": "Очистить всё",
   "button.create": "Создать заметку",
+  "button.settings": "Настройки",
   "progress": "Создание {done}/{total}…",
 
   "notice.created": {

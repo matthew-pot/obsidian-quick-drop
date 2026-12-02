@@ -23,6 +23,7 @@ export const it: Dictionary = {
   "tags.invalid": "Tag non validi: {tags}",
   "button.clear": "Rimuovi tutto",
   "button.create": "Crea nota",
+  "button.settings": "Impostazioni",
   "progress": "Creazione {done}/{total}…",
   "notice.created": { one: "Creata {count} nota", other: "Create {count} note" },
   "notice.partial": "Create {ok} su {total}. {failed} non riuscite; vedi l’elenco.",

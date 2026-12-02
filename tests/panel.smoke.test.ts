@@ -25,6 +25,8 @@ function fakePlugin(app: FakeApp, overrides: Partial<QuickDropSettings> = {}) {
     addChild: (c: Component) => parent.addChild(c),
     removeChild: (c: Component) => parent.removeChild(c),
     notifyInjectionFailed: () => notices.push("inject-failed"),
+    settingsOpened: 0,
+    openSettings: () => void plugin.settingsOpened++,
   };
   return { plugin, parent };
 }
@@ -81,6 +83,16 @@ describe("新規タブの部品", () => {
     expect(host.firstElementChild?.classList.contains("quick-drop-panel")).toBe(true);
     expect(host.querySelector(".empty-state")).not.toBeNull();
     expect(host.classList.contains("quick-drop-host")).toBe(true);
+  });
+
+  it("左下の歯車から設定を開く", () => {
+    const { plugin, $ } = setup();
+    const actions = $(".quick-drop-actions");
+    const gear = $<HTMLButtonElement>(".quick-drop-settings");
+    expect(actions.firstElementChild).toBe(gear);
+    expect(gear.getAttribute("aria-label")).toBe("設定");
+    gear.click();
+    expect(plugin.settingsOpened).toBe(1);
   });
 
   it("外部ファイルのドラッグだけを横取りし、タブのドラッグには手を出さない", () => {

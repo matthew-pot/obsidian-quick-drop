@@ -23,6 +23,7 @@ export const ptBR: Dictionary = {
   "tags.invalid": "Tags inválidas: {tags}",
   "button.clear": "Limpar tudo",
   "button.create": "Criar nota",
+  "button.settings": "Configurações",
   "progress": "Criando {done}/{total}…",
   "notice.created": { one: "{count} nota criada", other: "{count} notas criadas" },
   "notice.partial": "{ok} de {total} criadas. {failed} falharam; veja a lista.",

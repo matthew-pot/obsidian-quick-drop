@@ -23,6 +23,7 @@ export const zhTW: Dictionary = {
   "tags.invalid": "無效的標籤：{tags}",
   "button.clear": "全部清除",
   "button.create": "建立筆記",
+  "button.settings": "設定",
   "progress": "正在建立 {done}/{total}…",
   "notice.created": "已建立 {count} 則筆記",
   "notice.partial": "{total} 則中已建立 {ok} 則，{failed} 則失敗，原因見清單。",

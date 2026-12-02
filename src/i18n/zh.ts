@@ -23,6 +23,7 @@ export const zh: Dictionary = {
   "tags.invalid": "无效的标签：{tags}",
   "button.clear": "全部清除",
   "button.create": "创建笔记",
+  "button.settings": "设置",
   "progress": "正在创建 {done}/{total}…",
   "notice.created": "已创建 {count} 篇笔记",
   "notice.partial": "{total} 篇中已创建 {ok} 篇，{failed} 篇失败，原因见列表。",

@@ -26,6 +26,7 @@ export const tr: Dictionary = {
   "tags.invalid": "Geçersiz etiketler: {tags}",
   "button.clear": "Tümünü temizle",
   "button.create": "Not oluştur",
+  "button.settings": "Ayarlar",
   "progress": "Oluşturuluyor {done}/{total}…",
 
   "notice.created": "{count} not oluşturuldu",

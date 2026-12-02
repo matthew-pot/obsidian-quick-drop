@@ -26,6 +26,7 @@ export const id: Dictionary = {
   "tags.invalid": "Tag tidak valid: {tags}",
   "button.clear": "Hapus semua",
   "button.create": "Buat catatan",
+  "button.settings": "Pengaturan",
   "progress": "Membuat {done}/{total}…",
 
   "notice.created": "{count} catatan dibuat",

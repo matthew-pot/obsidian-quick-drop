@@ -23,6 +23,7 @@ export const ko: Dictionary = {
   "tags.invalid": "사용할 수 없는 태그: {tags}",
   "button.clear": "모두 지우기",
   "button.create": "노트 만들기",
+  "button.settings": "설정",
   "progress": "만드는 중 {done}/{total}…",
   "notice.created": "노트 {count}개를 만들었습니다",
   "notice.partial": "{total}개 중 {ok}개를 만들었고 {failed}개는 실패했습니다. 목록을 확인하세요.",

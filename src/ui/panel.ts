@@ -134,6 +134,12 @@ export class DropPanel extends Component {
     this.tagErrorEl = form.createDiv({ cls: "quick-drop-tag-error" });
 
     const actions = form.createDiv({ cls: "quick-drop-actions" });
+    // 設定への入口。部品の左下に置き、作成のボタン（右下）と離す
+    const settingsBtn = actions.createEl("button", {
+      cls: "clickable-icon quick-drop-settings",
+      attr: { "aria-label": t("button.settings") },
+    });
+    setIcon(settingsBtn, "settings");
     this.progressEl = actions.createSpan({ cls: "quick-drop-progress" });
     this.clearBtn = actions.createEl("button", { text: t("button.clear") });
     this.createBtn = actions.createEl("button", { cls: "mod-cta", text: t("button.create") });
@@ -164,6 +170,7 @@ export class DropPanel extends Component {
     }
     this.registerDomEvent(this.createBtn, "click", () => this.onCreateClick());
     this.registerDomEvent(this.clearBtn, "click", () => void this.clearAll());
+    this.registerDomEvent(settingsBtn, "click", () => this.plugin.openSettings());
 
     this.render();
   }

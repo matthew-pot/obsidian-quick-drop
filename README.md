@@ -2,7 +2,7 @@
 
 Drop files onto Obsidian's new tab — or take a photo or record audio — and they become a note with a title and tags.
 
-> Status: 0.1.1. Under review for the community plugin list.
+> Status: 0.1.3. Under review for the community plugin list.
 
 ## Installation
 
@@ -18,6 +18,7 @@ Download `main.js`, `manifest.json` and `styles.css` from the [latest release](h
 - Tags (`#travel #work/meeting`) go into the note's `tags` property. `created` is added too (can be turned off).
 - Images, audio, video and PDFs are embedded; other files are linked. Markdown files are imported as notes.
 - **Take photo** and **Record audio** work from the **+** menu or from commands (which you can put on the mobile toolbar). Photos and recordings are saved to your vault as soon as you press **Use**, so closing the tab never loses them.
+- The gear button at the bottom left, next to **Clear all** and **Create note**, opens Quick Drop's settings.
 - Attachments follow your *Files & links* settings (attachment location, wikilinks or Markdown links).
 
 ## Safety rules

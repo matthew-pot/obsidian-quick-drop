@@ -28,6 +28,7 @@ export const uk: Dictionary = {
   "tags.invalid": "Недійсні мітки: {tags}",
   "button.clear": "Очистити все",
   "button.create": "Створити нотатку",
+  "button.settings": "Налаштування",
   "progress": "Створення {done}/{total}…",
 
   "notice.created": {

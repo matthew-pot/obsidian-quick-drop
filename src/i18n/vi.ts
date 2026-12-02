@@ -27,6 +27,7 @@ export const vi: Dictionary = {
   "tags.invalid": "Thẻ không hợp lệ: {tags}",
   "button.clear": "Xóa tất cả",
   "button.create": "Tạo ghi chú",
+  "button.settings": "Cài đặt",
   "progress": "Đang tạo {done}/{total}…",
 
   "notice.created": "Đã tạo {count} ghi chú",

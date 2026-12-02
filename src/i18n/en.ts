@@ -26,6 +26,7 @@ export const en = {
   "tags.invalid": "Invalid tags: {tags}",
   "button.clear": "Clear all",
   "button.create": "Create note",
+  "button.settings": "Settings",
   "progress": "Creating {done}/{total}…",
 
   "notice.created": { one: "Created {count} note", other: "Created {count} notes" },

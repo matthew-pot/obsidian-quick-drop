@@ -24,6 +24,7 @@ export const ja: Dictionary = {
   "tags.invalid": "使えないタグ：{tags}",
   "button.clear": "すべて取り消す",
   "button.create": "ノートを作成",
+  "button.settings": "設定",
   "progress": "{done}/{total}件を作成中…",
 
   "notice.created": "{count}件のノートを作成しました",

@@ -23,6 +23,7 @@ export const de: Dictionary = {
   "tags.invalid": "Ungültige Tags: {tags}",
   "button.clear": "Alles entfernen",
   "button.create": "Notiz erstellen",
+  "button.settings": "Einstellungen",
   "progress": "Erstelle {done}/{total}…",
   "notice.created": { one: "{count} Notiz erstellt", other: "{count} Notizen erstellt" },
   "notice.partial": "{ok} von {total} erstellt. {failed} fehlgeschlagen; siehe Liste.",

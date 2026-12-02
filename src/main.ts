@@ -14,6 +14,11 @@ export interface DevLog {
   drop?: { items: number; files: number; folders: number };
 }
 
+interface InternalSetting {
+  open(): void;
+  openTabById?(id: string): unknown;
+}
+
 export default class QuickDropPlugin extends Plugin {
   settings: QuickDropSettings = { ...DEFAULT_SETTINGS };
   i18n!: Translator;
@@ -78,6 +83,17 @@ export default class QuickDropPlugin extends Plugin {
   async saveSettings(): Promise<void> {
     await this.saveData(this.settings);
     this.injector?.sync();
+  }
+
+  /**
+   * 設定画面を Quick Drop の項で開く。app.setting は非公開のため、無ければ何もしない
+   * （コマンドパレットや設定画面からは従来どおり開ける）。
+   */
+  openSettings(): void {
+    const setting = (this.app as unknown as { setting?: InternalSetting }).setting;
+    if (typeof setting?.open !== "function") return;
+    setting.open();
+    setting.openTabById?.(this.manifest.id);
   }
 
   noteFolder(): string {

@@ -16,6 +16,14 @@ export default defineConfig([
     },
   },
   {
+    // コミュニティの Scorecard が警告する規則。recommended には入っていないので、ここで足す
+    files: ["**/*.ts"],
+    rules: {
+      "@typescript-eslint/no-misused-promises": "error",
+      "@typescript-eslint/no-floating-promises": "error",
+    },
+  },
+  {
     // moment は開発時の型（obsidian の型定義が読む）と試験用の模型のためだけに入れている。
     // プラグイン本体は Obsidian 同梱のものを src/time.ts から使い、main.js には入らない。
     files: ["package.json"],

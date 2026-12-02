@@ -157,4 +157,31 @@ describe("設定画面：getSettingDefinitions() と display()", () => {
     expect(plugin.settings.bulkThreshold).toBe(7);
     expect(plugin.saved).toBe(1);
   });
+
+  it("保存に失敗しても、変更の通知は Promise を返さず、失敗は記録される（0.1.4）", async () => {
+    const { tab, plugin } = makeTab();
+    plugin.saveSettings = async () => {
+      throw new Error("disk full");
+    };
+    const errors: unknown[][] = [];
+    const original = console.error;
+    console.error = (...args: unknown[]) => void errors.push(args);
+    const unhandled: unknown[] = [];
+    const onUnhandled = (e: unknown) => void unhandled.push(e);
+    process.on("unhandledRejection", onUnhandled);
+    try {
+      tab.display();
+      for (const row of displayed(tab)) {
+        const ret = row.controls[0]!.control.change(row.controls[0]!.kind === "toggle" ? true : "5");
+        expect(ret).toBeUndefined();
+      }
+      await new Promise((r) => setTimeout(r, 0));
+    } finally {
+      console.error = original;
+      process.off("unhandledRejection", onUnhandled);
+    }
+    expect(unhandled).toEqual([]);
+    expect(errors.length).toBeGreaterThan(0);
+    expect(String(errors[0]![0])).toContain("could not save settings");
+  });
 });

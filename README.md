@@ -2,7 +2,7 @@
 
 Drop files onto Obsidian's new tab — or take a photo or record audio — and they become a note with a title and tags.
 
-> Status: 0.1.3. Under review for the community plugin list.
+> Status: 0.1.4. Under review for the community plugin list.
 
 ## Installation
 

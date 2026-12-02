@@ -154,32 +154,37 @@ export class QuickDropSettingTab extends PluginSettingTab {
   private rows(): SettingRow[] {
     const { t } = this.plugin;
     const s = this.plugin.settings;
-    const save = async () => this.plugin.saveSettings();
+    // 変更の通知（onChange など）は戻り値を待たないので、Promise を返さず、ここで保存の失敗を拾う。
+    // after は保存が終わってから呼ぶ。
+    const save = (after?: () => void): void => {
+      this.plugin.saveSettings().then(after, (e: unknown) => console.error("Quick Drop: could not save settings", e));
+    };
 
-    const toggle = (get: () => boolean, set: (v: boolean) => void, after?: () => void) => (setting: Setting) =>
+    const toggle = (get: () => boolean, set: (v: boolean) => void, after?: () => void) => (setting: Setting) => {
       setting.addToggle((c) =>
-        c.setValue(get()).onChange(async (v) => {
+        c.setValue(get()).onChange((v) => {
           set(v);
-          await save();
-          after?.();
+          save(after);
         }),
       );
+    };
 
     const numberRow = (name: string, desc: string, get: () => number, set: (n: number) => void): SettingRow => ({
       name,
       desc,
-      build: (setting) =>
+      build: (setting) => {
         setting.addText((c) => {
           c.inputEl.type = "number";
           c.inputEl.min = "1";
-          c.setValue(String(get())).onChange(async (v) => {
+          c.setValue(String(get())).onChange((v) => {
             const n = Number(v);
             if (Number.isFinite(n) && n >= 1) {
               set(Math.floor(n));
-              await save();
+              save();
             }
           });
-        }),
+        });
+      },
     });
 
     return [
@@ -201,33 +206,35 @@ export class QuickDropSettingTab extends PluginSettingTab {
       {
         name: t("settings.noteFolder"),
         desc: t("settings.noteFolderDesc"),
-        build: (setting) =>
+        build: (setting) => {
           setting.addText((c) => {
             c.setPlaceholder(t("settings.noteFolderPlaceholder"))
               .setValue(s.noteFolder)
-              .onChange(async (v) => {
+              .onChange((v) => {
                 s.noteFolder = v.trim();
-                await save();
+                save();
               });
             new FolderSuggest(this.app, c.inputEl, (path) => {
               s.noteFolder = path;
-              void save();
+              save();
             });
-          }),
+          });
+        },
       },
       {
         name: t("settings.autoTitle"),
         desc: t("settings.autoTitleDesc"),
-        build: (setting) =>
+        build: (setting) => {
           setting.addMomentFormat((c) =>
             c
               .setDefaultFormat(DEFAULT_SETTINGS.autoTitleFormat)
               .setValue(s.autoTitleFormat)
-              .onChange(async (v) => {
+              .onChange((v) => {
                 s.autoTitleFormat = v.trim() || DEFAULT_SETTINGS.autoTitleFormat;
-                await save();
+                save();
               }),
-          ),
+          );
+        },
       },
       {
         name: t("settings.created"),
@@ -242,32 +249,34 @@ export class QuickDropSettingTab extends PluginSettingTab {
         name: t("settings.createdFormat"),
         desc: t("settings.createdFormatDesc"),
         visible: () => s.writeCreated,
-        build: (setting) =>
+        build: (setting) => {
           setting.addMomentFormat((c) =>
             c
               .setDefaultFormat(DEFAULT_SETTINGS.createdFormat)
               .setValue(s.createdFormat)
-              .onChange(async (v) => {
+              .onChange((v) => {
                 s.createdFormat = v.trim() || DEFAULT_SETTINGS.createdFormat;
-                await save();
+                save();
               }),
-          ),
+          );
+        },
       },
       {
         name: t("settings.openAfter"),
         desc: t("settings.openAfterDesc"),
-        build: (setting) =>
+        build: (setting) => {
           setting.addDropdown((c) =>
             c
               .addOption("single", t("settings.openSingle"))
               .addOption("first", t("settings.openFirst"))
               .addOption("never", t("settings.openNever"))
               .setValue(s.openAfter)
-              .onChange(async (v) => {
+              .onChange((v) => {
                 s.openAfter = v as OpenAfter;
-                await save();
+                save();
               }),
-          ),
+          );
+        },
       },
       numberRow(t("settings.largeDesktop"), t("settings.largeDesc"), () => s.largeFileMbDesktop, (n) => (s.largeFileMbDesktop = n)),
       numberRow(t("settings.largeMobile"), t("settings.largeDesc"), () => s.largeFileMbMobile, (n) => (s.largeFileMbMobile = n)),

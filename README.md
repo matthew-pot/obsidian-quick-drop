@@ -2,6 +2,8 @@
 
 Drop files onto Obsidian's new tab — or take a photo or record audio — and they become a note with a title and tags.
 
+![Quick Drop demo: dropping a photo onto the new tab to make a tagged note, then combining an audio file, a PDF and an image into one note](docs/quick-drop-demo.gif)
+
 > Status: 0.1.4. Under review for the community plugin list.
 
 ## Installation

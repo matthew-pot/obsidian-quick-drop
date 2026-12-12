@@ -178,6 +178,10 @@ export class TFile extends TAbstractFile {
   get basename() {
     return this.name.replace(/\.[^.]+$/, "");
   }
+  get extension() {
+    const i = this.name.lastIndexOf(".");
+    return i > 0 ? this.name.slice(i + 1) : "";
+  }
 }
 export class TFolder extends TAbstractFile {
   children: TAbstractFile[] = [];
@@ -216,7 +220,14 @@ export class FakeApp {
       f.data = text;
     },
     getAllFolders: () => [...this.files.values()].filter((f) => f instanceof TFolder),
+    getFiles: () => [...this.files.values()].filter((f): f is TFile => f instanceof TFile),
+    getMarkdownFiles: () => [...this.files.values()].filter((f): f is TFile => f instanceof TFile && f.extension === "md"),
+    readBinary: async (f: TFile) => (typeof f.data === "string" ? new TextEncoder().encode(f.data).buffer : f.data),
+    cachedRead: async (f: TFile) => (typeof f.data === "string" ? f.data : new TextDecoder().decode(f.data)),
+    on: () => ({}),
+    offref: () => {},
   };
+  metadataCache = { getFileCache: () => null };
 
   fileManager = {
     getNewFileParent: () => this.root,
@@ -229,7 +240,8 @@ export class FakeApp {
       for (let n = 1; this.files.has(p); n++) p = `${this.attachmentFolder}/${b} ${n}${e}`;
       return p;
     },
-    generateMarkdownLink: (f: TFile) => `[[${f.name}]]`,
+    generateMarkdownLink: (f: TFile, _source?: string, _subpath?: string, alias?: string) =>
+      alias ? `[[${f.name}|${alias}]]` : `[[${f.name}]]`,
     processFrontMatter: async (f: TFile, fn: (fm: Record<string, unknown>) => void) => {
       const fm: Record<string, unknown> = {};
       fn(fm);
@@ -330,6 +342,14 @@ export class Setting {
   addText(cb: (c: FakeControl) => unknown) { return this.add("text", cb); }
   addMomentFormat(cb: (c: FakeControl) => unknown) { return this.add("moment", cb); }
   addDropdown(cb: (c: FakeControl) => unknown) { return this.add("dropdown", cb); }
+}
+export class FileSystemAdapter {
+  getFullPath(p: string) {
+    return p;
+  }
+}
+export function getAllTags(): string[] {
+  return [];
 }
 export class AbstractInputSuggest {
   constructor(public app: unknown, public inputEl: HTMLInputElement) {}

@@ -1,7 +1,11 @@
 // 10.1 実行：計画を5.6の手順でVaultに書く。Vaultへの操作は VaultPort を通す（試験では偽物に差し替える）。
 
 import { mergeFrontmatter } from "../plan/frontmatter";
+import { splitExtension } from "../plan/kinds";
+import { findLocalRefs, replaceRefs } from "../plan/mdlinks";
+import { joinName, makeName } from "../plan/names";
 import type { Plan, PlannedUnit } from "../plan/plan";
+import { composeBody, insertAfterFrontmatter, renderTemplate } from "../plan/template";
 
 export interface FileRef {
   path: string;
@@ -18,10 +22,20 @@ export interface VaultPort {
   writeText(file: FileRef, text: string): Promise<void>;
   /** 保存済み（撮影・録音）のファイルを得る。無ければ null */
   getFile(path: string): FileRef | null;
-  /** 利用者のリンク設定に従ったリンク。embed なら先頭に「!」を付ける */
-  link(file: FileRef, notePath: string, embed: boolean): string;
+  /** 利用者のリンク設定に従ったリンク。embed なら先頭に「!」を付ける。alias は表示する文字 */
+  link(file: FileRef, notePath: string, embed: boolean, alias?: string): string;
   processFrontMatter(file: FileRef, fn: (fm: Record<string, unknown>) => void): Promise<void>;
   trash(file: FileRef): Promise<void>;
+  /**
+   * 外部のファイルを、メモリに読み込まずに path へ写す（デスクトップのみ）。
+   * できないときは null を返し、呼び出し側が readBinary と createBinary で保存する。
+   */
+  copyExternal?(itemId: string, path: string): Promise<FileRef | null>;
+  /**
+   * 取り込む Markdown の元の場所から相対パスでファイルを読む（デスクトップのみ）。
+   * 読めないときは null。
+   */
+  readRelative?(itemId: string, relativePath: string): Promise<ArrayBuffer | null>;
 }
 
 /**
@@ -35,7 +49,17 @@ export interface ExecuteOptions {
   tags: readonly string[];
   /** created に書く値。書かないなら null */
   created: string | null;
+  /** 単位ごとに created を決めるとき（元のファイルの日時を使う設定）。あれば created より優先する */
+  createdFor?: (unit: PlannedUnit) => Promise<string | null>;
   order: CreationOrder;
+  /** メモ欄の内容。本文の先頭（取り込む Markdown ではフロントマターの後）に入れる */
+  memo?: string;
+  /** ノートのテンプレート（中身）。null・空なら使わない。取り込む Markdown には使わない */
+  template?: string | null;
+  /** テンプレートの {{date}} などに使う。無ければ ISO 形式の日付 */
+  formatDate?: (format: string) => string;
+  /** テンプレートの {{source}}：単位の元のファイル名 */
+  sourceNames?: (unit: PlannedUnit) => string[];
   onProgress?: (done: number, total: number) => void;
 }
 
@@ -77,16 +101,58 @@ export function errorMessage(e: unknown): string {
   return String(e);
 }
 
+/** 取り込む Markdown が相対パスで参照しているファイルを添付として保存し、リンクを書き換える。 */
+async function importAssets(
+  port: VaultPort,
+  itemId: string,
+  text: string,
+  doc: FileRef,
+  created: FileRef[],
+): Promise<string> {
+  if (!port.readRelative) return text;
+  const refs = findLocalRefs(text);
+  if (refs.length === 0) return text;
+  const saved = new Map<string, FileRef>();
+  for (const ref of refs) {
+    if (saved.has(ref.target)) continue;
+    const data = await port.readRelative(itemId, ref.target);
+    if (!data) continue;
+    const split = splitExtension(ref.target.split("/").pop() ?? ref.target);
+    const { base, ext } = makeName(split.base, split.ext, "attachment");
+    const path = await port.resolveAttachmentPath(joinName(base, ext), doc.path);
+    const file = await port.createBinary(path, data);
+    created.push(file);
+    saved.set(ref.target, file);
+  }
+  if (saved.size === 0) return text;
+  return replaceRefs(text, refs, (ref) => {
+    const file = saved.get(ref.target);
+    return file ? port.link(file, doc.path, ref.embed, ref.alias) : null;
+  });
+}
+
+async function writeImported(port: VaultPort, itemId: string, path: string, memo: string, created: FileRef[]): Promise<FileRef> {
+  const rawText = await port.readText(itemId);
+  const text = insertAfterFrontmatter(rawText.replace(/^\uFEFF/, ""), memo);
+  const file = await port.createText(path, text);
+  created.push(file);
+  const rewritten = await importAssets(port, itemId, text, file, created);
+  if (rewritten !== text) await port.writeText(file, rewritten);
+  return file;
+}
+
+function baseName(fileName: string): string {
+  return fileName.replace(/\.md$/i, "");
+}
+
 async function runUnit(port: VaultPort, unit: PlannedUnit, opts: ExecuteOptions, created: FileRef[]): Promise<FileRef> {
   const notePath = joinPath(opts.noteFolder, unit.noteFileName);
-  const writeMeta = (note: FileRef) =>
-    port.processFrontMatter(note, (fm) => mergeFrontmatter(fm, opts.tags, opts.created));
+  const memo = opts.memo?.trim() ?? "";
+  const createdValue = opts.createdFor ? await opts.createdFor(unit) : opts.created;
+  const writeMeta = (note: FileRef) => port.processFrontMatter(note, (fm) => mergeFrontmatter(fm, opts.tags, createdValue));
 
   if (unit.kind === "import") {
-    const rawText = await port.readText(unit.importItemId!);
-    const text = rawText.replace(/^\uFEFF/, "");
-    const note = await port.createText(notePath, text);
-    created.push(note);
+    const note = await writeImported(port, unit.importItemId!, notePath, memo, created);
     await writeMeta(note);
     return note;
   }
@@ -97,28 +163,47 @@ async function runUnit(port: VaultPort, unit: PlannedUnit, opts: ExecuteOptions,
     created.push(note);
   }
 
-  const links: string[] = [];
+  const parts: string[] = [];
   for (const a of unit.attachments) {
+    if (a.mode === "text") {
+      if (a.text !== "") parts.push(a.text);
+      continue;
+    }
     let file: FileRef;
     if (a.mode === "existing") {
       const found = port.getFile(a.path);
       if (!found) throw new CodedError("notFound", a.path);
       file = found;
     } else if (a.mode === "note-copy") {
-      const rawText = await port.readText(a.itemId);
-      const text = rawText.replace(/^\uFEFF/, "");
-      file = await port.createText(joinPath(opts.noteFolder, a.fileName), text);
-      created.push(file);
+      file = await writeImported(port, a.itemId, joinPath(opts.noteFolder, a.fileName), "", created);
     } else {
-      const data = await port.readBinary(a.itemId);
-      const path = await port.resolveAttachmentPath(a.fileName, note ? note.path : notePath);
-      file = await port.createBinary(path, data);
+      const source = note ? note.path : notePath;
+      if (port.copyExternal) {
+        // 直接コピーは保存先が先に要る。できなければ読み込んで保存する
+        const path = await port.resolveAttachmentPath(a.fileName, source);
+        file = (await port.copyExternal(a.itemId, path)) ?? (await port.createBinary(path, await port.readBinary(a.itemId)));
+      } else {
+        const data = await port.readBinary(a.itemId);
+        const path = await port.resolveAttachmentPath(a.fileName, source);
+        file = await port.createBinary(path, data);
+      }
       created.push(file);
     }
-    links.push(port.link(file, note ? note.path : notePath, a.embed));
+    parts.push(port.link(file, note ? note.path : notePath, a.embed));
   }
 
-  const body = links.length > 0 ? links.join("\n\n") + "\n" : "";
+  const content = parts.join("\n\n");
+  const template = opts.template?.trim() ? opts.template : null;
+  const body = template
+    ? renderTemplate(template, {
+        title: baseName(unit.noteFileName),
+        content,
+        memo,
+        tags: opts.tags,
+        sources: opts.sourceNames?.(unit) ?? [],
+        formatDate: opts.formatDate ?? (() => new Date().toISOString().slice(0, 10)),
+      })
+    : composeBody(memo, content);
   if (note) {
     await port.writeText(note, body);
   } else {

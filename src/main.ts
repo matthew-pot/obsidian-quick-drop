@@ -1,10 +1,11 @@
-import { getLanguage, Notice, Plugin, type WorkspaceLeaf } from "obsidian";
+import { getLanguage, Notice, Plugin, TFile, type WorkspaceLeaf } from "obsidian";
 import { Translator } from "./i18n";
 import type { CreationOrder } from "./run/execute";
 import { resolveNoteFolder } from "./run/obsidianPort";
 import { DEFAULT_SETTINGS, QuickDropSettingTab, sanitizeSettings, type QuickDropSettings } from "./settings";
 import { EMPTY_VIEW_TYPE, NewTabInjector } from "./ui/injector";
 import type { DropPanel } from "./ui/panel";
+import { PendingStore, sanitizeStoredCaptures, type StoredCapture } from "./ui/pending";
 import { ICON, QuickDropView, VIEW_TYPE } from "./ui/view";
 
 declare const __QD_DEV__: boolean;
@@ -24,14 +25,19 @@ export default class QuickDropPlugin extends Plugin {
   i18n!: Translator;
   t!: Translator["t"];
   injector!: NewTabInjector;
+  /** 保留リストと下書き。タブではなくプラグインに持つ（部品が外れても失われない） */
+  pending!: PendingStore;
+  private storedCaptures: StoredCapture[] = [];
   /** 段階0の検証に使う記録（開発版のみ書き込む） */
   devLog: DevLog = {};
   /**
-   * 5.6の作成順。ノートがまだ無くても getAvailablePathForAttachment() で保存先を正しく決められるかは
-   * 未確認のため、確かめられるまではノートを先に空で作る順にする（失敗時は空のノートも取り消す）。
-   * 段階0の検証項目4で「一致」と出たら "attachments-first"（仕様書の既定）に戻す。
+   * 5.6の作成順。ノートを先に空で作る順に確定する（0.2.0）。
+   * 添付の保存先が「現在のファイルと同じフォルダ」「その下のサブフォルダ」や、ノートの場所・名前で
+   * 保存先を変える他のプラグインの設定では、ノートが Vault に無いと getAvailablePathForAttachment() が
+   * 正しい場所を返せない。ノートを先に作ればどの設定でも正しく、失敗したときは空のノートも
+   * 取り消す（executePlan）ので、「添付を先に」の利点（空のノートが残らない）も失われない。
    */
-  creationOrder: CreationOrder = "note-first";
+  readonly creationOrder: CreationOrder = "note-first";
   private injectionNoticeShown = false;
   private unloaded = false;
 
@@ -40,6 +46,9 @@ export default class QuickDropPlugin extends Plugin {
     this.i18n = new Translator(getLanguage());
     this.t = this.i18n.t;
     await this.loadSettings();
+    this.pending = new PendingStore(this.settings.mergeDefault, () => {
+      this.savePluginData().catch((e: unknown) => console.error("Quick Drop: could not save the pending list", e));
+    });
 
     this.registerView(VIEW_TYPE, (leaf) => new QuickDropView(leaf, this));
     this.addSettingTab(new QuickDropSettingTab(this.app, this));
@@ -47,6 +56,14 @@ export default class QuickDropPlugin extends Plugin {
     this.injector = new NewTabInjector(this);
     this.app.workspace.onLayoutReady(() => {
       if (this.unloaded) return;
+      // 前回の撮影・録音の項目を戻す（Vault から消えたものは除く）
+      this.pending.restore(this.storedCaptures, (path) => this.app.vault.getFileByPath(path) !== null);
+      this.registerEvent(
+        this.app.vault.on("rename", (file, oldPath) => {
+          if (file instanceof TFile) this.pending.onVaultRename(oldPath, file.path, file.name);
+        }),
+      );
+      this.registerEvent(this.app.vault.on("delete", (file) => this.pending.onVaultDelete(file.path)));
       this.injector.sync();
       this.registerEvent(this.app.workspace.on("layout-change", () => this.injector.sync()));
       this.registerEvent(this.app.workspace.on("active-leaf-change", () => this.injector.sync()));
@@ -65,6 +82,21 @@ export default class QuickDropPlugin extends Plugin {
       callback: async () => (await this.openQuickDrop())?.startRecording(),
     });
 
+    this.addCommand({
+      id: "create-notes",
+      name: this.t("command.create"),
+      checkCallback: (checking) => {
+        if (this.pending.creating || this.pending.entries.length === 0) return false;
+        if (!checking) void this.openQuickDrop().then((panel) => panel?.createAll());
+        return true;
+      },
+    });
+    this.addCommand({
+      id: "paste-clipboard",
+      name: this.t("command.paste"),
+      callback: async () => (await this.openQuickDrop())?.pasteFromClipboard(),
+    });
+
     if (typeof __QD_DEV__ !== "undefined" && __QD_DEV__) {
       const { registerDiagnostics } = await import("./dev/diagnostics");
       registerDiagnostics(this);
@@ -77,11 +109,19 @@ export default class QuickDropPlugin extends Plugin {
   }
 
   async loadSettings(): Promise<void> {
-    this.settings = sanitizeSettings(await this.loadData());
+    const raw: unknown = await this.loadData();
+    this.settings = sanitizeSettings(raw);
+    this.storedCaptures = sanitizeStoredCaptures((raw as { pendingCaptures?: unknown } | null)?.pendingCaptures);
+  }
+
+  /** 設定と、保留リストの撮影・録音の項目を data.json に書く。 */
+  async savePluginData(): Promise<void> {
+    const captures = this.pending ? this.pending.captures() : this.storedCaptures;
+    await this.saveData({ ...this.settings, pendingCaptures: captures });
   }
 
   async saveSettings(): Promise<void> {
-    await this.saveData(this.settings);
+    await this.savePluginData();
     this.injector?.sync();
   }
 

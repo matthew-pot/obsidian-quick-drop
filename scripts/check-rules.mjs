@@ -35,6 +35,8 @@ for (const f of files) {
     .forEach((text, i) => {
       if (text.trim().startsWith("//")) return;
       for (const [re, why] of rules) {
+        // 理由をコードのコメントに書いた行だけ、その規則を外せる（例：// rules-allow: adapter）
+        if (why.includes("adapter") && /\/\/ rules-allow: adapter\b/.test(text)) continue;
         if (re.test(text)) {
           bad++;
           console.log(`${f}:${i + 1}  ${why}\n    ${text.trim()}`);

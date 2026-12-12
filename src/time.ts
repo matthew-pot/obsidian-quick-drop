@@ -11,9 +11,14 @@ interface Formattable {
   format(format: string): string;
 }
 
-const now = moment as unknown as () => Formattable;
+const now = moment as unknown as (input?: number) => Formattable;
 
 /** 今の時刻を moment の書式で文字列にする。 */
 export function formatNow(format: string): string {
   return now().format(format);
+}
+
+/** 時刻（ミリ秒）を moment の書式で文字列にする。 */
+export function formatTime(ms: number, format: string): string {
+  return now(ms).format(format);
 }

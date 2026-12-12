@@ -105,14 +105,14 @@ describe("設定画面：getSettingDefinitions() と display()", () => {
       const a = shape(displayed(tab));
       const b = shape(declared(tab, MockSetting as unknown as new () => FakeSetting));
       expect(b).toEqual(a);
-      expect(a.length).toBe(writeCreated ? 11 : 10);
+      expect(a.length).toBe(writeCreated ? 15 : 13);
     }
   });
 
   it("全行に名前と説明があり、名前は重複しない", () => {
     const { tab } = makeTab();
     const defs = tab.getSettingDefinitions() as { name: string; desc?: string }[];
-    expect(defs).toHaveLength(11);
+    expect(defs).toHaveLength(15);
     for (const d of defs) {
       expect(d.name).not.toBe("");
       expect(d.desc ?? "").not.toBe("");
@@ -125,23 +125,25 @@ describe("設定画面：getSettingDefinitions() と display()", () => {
       mockApi.atLeast113 = atLeast113;
       const { tab, plugin } = makeTab({ writeCreated: true });
       tab.display();
-      const created = displayed(tab).find((r) => r.name === nameOf(tab, 5))!;
+      const created = displayed(tab).find((r) => r.name === nameOf(tab, 6))!;
       await created.controls[0]!.control.change(false);
       expect(plugin.settings.writeCreated).toBe(false);
       expect(plugin.saved).toBe(1);
-      const formatDef = tab.getSettingDefinitions()[6] as { visible?: () => boolean };
+      const formatDef = tab.getSettingDefinitions()[7] as { visible?: () => boolean };
       expect(formatDef.visible?.()).toBe(false);
+      // 「created に使う日時」も created を書くときだけ出す
+      expect((tab.getSettingDefinitions()[8] as { visible?: () => boolean }).visible?.()).toBe(false);
       const refreshed = (tab as unknown as { refreshed: number }).refreshed;
       if (atLeast113) {
         expect(refreshed).toBe(1);
       } else {
         expect(refreshed).toBe(0);
         // 描き直した結果の行（直近の display() の分）に「created の書式」が無い
-        const formatName = nameOf(tab, 6);
+        const formatName = nameOf(tab, 7);
         const rows = displayed(tab);
-        expect(rows).toHaveLength(11 + 10);
-        expect(rows.slice(11).some((r) => r.name === formatName)).toBe(false);
-        expect(rows.slice(0, 11).some((r) => r.name === formatName)).toBe(true);
+        expect(rows).toHaveLength(15 + 13);
+        expect(rows.slice(15).some((r) => r.name === formatName)).toBe(false);
+        expect(rows.slice(0, 15).some((r) => r.name === formatName)).toBe(true);
       }
     }
     mockApi.atLeast113 = false;

@@ -41,3 +41,36 @@ export function parseTags(input: string): TagParseResult {
   }
   return { tags, invalid };
 }
+
+const TOKEN_SEPARATOR = /[\s\u3000,、，]/u;
+
+/** タグ欄で、カーソルの直前にある入力中のタグ（# を除く）と、その開始位置。 */
+export function currentTagToken(value: string, caret: number): { token: string; start: number } {
+  let start = caret;
+  while (start > 0 && !TOKEN_SEPARATOR.test(value[start - 1]!)) start--;
+  const raw = value.slice(start, caret);
+  return { token: raw.replace(/^[#＃]/u, ""), start };
+}
+
+/** 入力中のタグを候補で置き換え、後ろに空白を1つ置く。新しい値とカーソル位置を返す。 */
+export function replaceTagToken(value: string, caret: number, tag: string): { value: string; caret: number } {
+  const { start } = currentTagToken(value, caret);
+  let end = caret;
+  while (end < value.length && !TOKEN_SEPARATOR.test(value[end]!)) end++;
+  const inserted = `#${tag} `;
+  const rest = value.slice(end).replace(/^[\s\u3000]+/u, "");
+  return { value: value.slice(0, start) + inserted + rest, caret: start + inserted.length };
+}
+
+/** 最近使ったタグの一覧を更新する（新しいものを先頭に、大文字小文字の違いは1つにまとめる）。 */
+export function pushRecentTags(recent: readonly string[], used: readonly string[], max = 30): string[] {
+  const out: string[] = [];
+  const seen = new Set<string>();
+  for (const t of [...used, ...recent]) {
+    const key = t.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(t);
+  }
+  return out.slice(0, max);
+}

@@ -3,6 +3,7 @@
 
 import { classify, isEmbeddable, splitExtension } from "./kinds";
 import { claimUnique, joinName, makeName, nameKey } from "./names";
+import { bodyForText, titleForText } from "./text";
 
 export interface PlanItem {
   id: string;
@@ -10,8 +11,10 @@ export interface PlanItem {
   name: string;
   mime: string;
   size: number;
-  /** 撮影・録音でVaultに保存済みのとき、そのパス */
+  /** 撮影・録音でVaultに保存済みのとき、またはVaultに同じファイルがあって使い回すとき、そのパス */
   savedPath?: string;
+  /** ドロップ・貼り付けされた文字やURL。あれば本文に入れる */
+  text?: string;
 }
 
 export interface PlanInput {
@@ -31,7 +34,9 @@ export type PlannedAttachment =
   /** 撮影・録音で保存済み。保存しない */
   | { itemId: string; mode: "existing"; path: string; embed: boolean }
   /** まとめるときのMarkdown：ノートのフォルダに複製して埋め込む。fileName は連番済み */
-  | { itemId: string; mode: "note-copy"; fileName: string; embed: true };
+  | { itemId: string; mode: "note-copy"; fileName: string; embed: true }
+  /** 文字やURL：本文にそのまま入れる */
+  | { itemId: string; mode: "text"; text: string; embed: false };
 
 export interface PlannedUnit {
   /** この単位に含まれる保留項目 */
@@ -61,6 +66,7 @@ function noteName(raw: string, autoTitle: string, taken: Set<string>): string {
 }
 
 function attachmentFor(item: PlanItem, autoTitle: string, taken: Set<string>): PlannedAttachment {
+  if (item.text !== undefined) return { itemId: item.id, mode: "text", text: bodyForText(item.text), embed: false };
   const kind = classify(item.name, item.mime);
   if (item.savedPath !== undefined) {
     return { itemId: item.id, mode: "existing", path: item.savedPath, embed: isEmbeddable(kind) };
@@ -77,8 +83,8 @@ function attachmentFor(item: PlanItem, autoTitle: string, taken: Set<string>): P
 
 /** 1つのファイルから1つのノートを作る単位（1件のとき、分けて作るとき）。 */
 function singleUnit(item: PlanItem, title: string, autoTitle: string, taken: Set<string>): PlannedUnit {
-  const raw = title !== "" ? title : splitExtension(item.name).base;
-  const isMarkdown = item.savedPath === undefined && classify(item.name, item.mime) === "markdown";
+  const raw = title !== "" ? title : item.text !== undefined ? titleForText(item.text) : splitExtension(item.name).base;
+  const isMarkdown = item.text === undefined && item.savedPath === undefined && classify(item.name, item.mime) === "markdown";
   const noteFileName = noteName(raw, autoTitle, taken);
   if (isMarkdown) {
     return { itemIds: [item.id], noteFileName, kind: "import", attachments: [], importItemId: item.id };
@@ -116,7 +122,7 @@ export function buildPlan(input: PlanInput): Plan {
 
 /** 7章：大きなファイルの確認の対象（保存済みの撮影・録音は除く）。 */
 export function largeItems(items: readonly PlanItem[], thresholdBytes: number): PlanItem[] {
-  return items.filter((i) => i.savedPath === undefined && i.size > thresholdBytes);
+  return items.filter((i) => i.savedPath === undefined && i.text === undefined && i.size > thresholdBytes);
 }
 
 /** 3.2：同じものとみなす鍵（名前・サイズ・更新日時）。 */

@@ -8,10 +8,13 @@ import {
   TFolder,
   type App,
   type SettingDefinitionItem,
+  type TFile,
 } from "obsidian";
 import type QuickDropPlugin from "./main";
 
 export type OpenAfter = "single" | "first" | "never";
+/** created に書く日時：作成した時刻か、元のファイルの日時（写真なら撮影日時） */
+export type CreatedSource = "now" | "file";
 
 export interface QuickDropSettings {
   showInNewTab: boolean;
@@ -26,6 +29,15 @@ export interface QuickDropSettings {
   largeFileMbDesktop: number;
   largeFileMbMobile: number;
   bulkThreshold: number;
+  /** ノートのテンプレート（Vault 内の .md のパス）。空なら使わない */
+  noteTemplate: string;
+  createdSource: CreatedSource;
+  /** HEIC・HEIF を、端末が読めれば JPEG にして保存する */
+  convertHeic: boolean;
+  /** Vault に同じ中身のファイルがあるとき確かめる */
+  checkDuplicates: boolean;
+  /** 最近使ったタグ（タグ欄の補完。設定画面には出さない） */
+  recentTags: string[];
 }
 
 /** 数値と書式の既定値は暫定（7章）。 */
@@ -41,6 +53,11 @@ export const DEFAULT_SETTINGS: QuickDropSettings = {
   largeFileMbDesktop: 100,
   largeFileMbMobile: 50,
   bulkThreshold: 20,
+  noteTemplate: "",
+  createdSource: "now",
+  convertHeic: true,
+  checkDuplicates: true,
+  recentTags: [],
 };
 
 function positiveInt(value: unknown, fallback: number): number {
@@ -73,6 +90,13 @@ export function sanitizeSettings(raw: unknown): QuickDropSettings {
     largeFileMbDesktop: positiveInt(data.largeFileMbDesktop, DEFAULT_SETTINGS.largeFileMbDesktop),
     largeFileMbMobile: positiveInt(data.largeFileMbMobile, DEFAULT_SETTINGS.largeFileMbMobile),
     bulkThreshold: positiveInt(data.bulkThreshold, DEFAULT_SETTINGS.bulkThreshold),
+    noteTemplate: typeof data.noteTemplate === "string" ? data.noteTemplate.trim() : DEFAULT_SETTINGS.noteTemplate,
+    createdSource: data.createdSource === "file" || data.createdSource === "now" ? data.createdSource : DEFAULT_SETTINGS.createdSource,
+    convertHeic: typeof data.convertHeic === "boolean" ? data.convertHeic : DEFAULT_SETTINGS.convertHeic,
+    checkDuplicates: typeof data.checkDuplicates === "boolean" ? data.checkDuplicates : DEFAULT_SETTINGS.checkDuplicates,
+    recentTags: Array.isArray(data.recentTags)
+      ? (data.recentTags as unknown[]).filter((t): t is string => typeof t === "string" && t !== "").slice(0, 30)
+      : [],
   };
 }
 
@@ -100,6 +124,34 @@ class FolderSuggest extends AbstractInputSuggest<TFolder> {
   selectSuggestion(folder: TFolder): void {
     this.inputEl.value = folder.path;
     this.onPick(folder.path);
+    this.close();
+  }
+}
+
+class TemplateSuggest extends AbstractInputSuggest<TFile> {
+  constructor(
+    app: App,
+    private readonly inputEl: HTMLInputElement,
+    private readonly onPick: (path: string) => void,
+  ) {
+    super(app, inputEl);
+  }
+
+  protected getSuggestions(query: string): TFile[] {
+    const q = query.toLowerCase();
+    return this.app.vault
+      .getMarkdownFiles()
+      .filter((f) => f.path.toLowerCase().includes(q))
+      .slice(0, 50);
+  }
+
+  renderSuggestion(file: TFile, el: HTMLElement): void {
+    el.setText(file.path);
+  }
+
+  selectSuggestion(file: TFile): void {
+    this.inputEl.value = file.path;
+    this.onPick(file.path);
     this.close();
   }
 }
@@ -222,6 +274,24 @@ export class QuickDropSettingTab extends PluginSettingTab {
         },
       },
       {
+        name: t("settings.template"),
+        desc: t("settings.templateDesc"),
+        build: (setting) => {
+          setting.addText((c) => {
+            c.setPlaceholder(t("settings.templatePlaceholder"))
+              .setValue(s.noteTemplate)
+              .onChange((v) => {
+                s.noteTemplate = v.trim();
+                save();
+              });
+            new TemplateSuggest(this.app, c.inputEl, (path) => {
+              s.noteTemplate = path;
+              save();
+            });
+          });
+        },
+      },
+      {
         name: t("settings.autoTitle"),
         desc: t("settings.autoTitleDesc"),
         build: (setting) => {
@@ -260,6 +330,33 @@ export class QuickDropSettingTab extends PluginSettingTab {
               }),
           );
         },
+      },
+      {
+        name: t("settings.createdSource"),
+        desc: t("settings.createdSourceDesc"),
+        visible: () => s.writeCreated,
+        build: (setting) => {
+          setting.addDropdown((c) =>
+            c
+              .addOption("now", t("settings.createdSourceNow"))
+              .addOption("file", t("settings.createdSourceFile"))
+              .setValue(s.createdSource)
+              .onChange((v) => {
+                s.createdSource = v === "file" ? "file" : "now";
+                save();
+              }),
+          );
+        },
+      },
+      {
+        name: t("settings.convertHeic"),
+        desc: t("settings.convertHeicDesc"),
+        build: toggle(() => s.convertHeic, (v) => (s.convertHeic = v)),
+      },
+      {
+        name: t("settings.checkDuplicates"),
+        desc: t("settings.checkDuplicatesDesc"),
+        build: toggle(() => s.checkDuplicates, (v) => (s.checkDuplicates = v)),
       },
       {
         name: t("settings.openAfter"),

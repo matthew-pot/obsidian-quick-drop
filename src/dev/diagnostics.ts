@@ -32,8 +32,8 @@ async function probeAttachmentPath(plugin: QuickDropPlugin): Promise<string[]> {
     out.push(line("ノートがあるときの保存先（B）", b));
     out.push(
       a === b
-        ? "- **判定：一致。main.ts の creationOrder を attachments-first（仕様書の既定）に戻してよい**"
-        : "- **判定：不一致。ノートを先に作る順（note-first、現在の設定）のままにする**",
+        ? "- **判定：一致**（この添付の設定では、ノートの有無で保存先が変わらない）"
+        : "- **判定：不一致**（この添付の設定では、ノートを先に作る順 note-first が必要。0.2.0 で note-first に確定済み）",
     );
     out.push("- 補足：「添付ファイルの場所」を「現在のファイルと同じフォルダ」「その下のサブフォルダ」に変えて、それぞれもう一度実行する。");
   } catch (e) {

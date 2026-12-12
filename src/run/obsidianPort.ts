@@ -1,6 +1,7 @@
 // VaultPort のObsidian実装。ファイルの読み書きはVault APIだけで行い、adapter を直接使わない（10.3）。
 
-import { normalizePath, TFile, TFolder, type App } from "obsidian";
+import { FileSystemAdapter, normalizePath, TFile, TFolder, type App } from "obsidian";
+import { copyFileExclusive, pathOfFile, readRelativeTo, removeFile, STREAM_COPY_MIN_BYTES } from "./desktop";
 import { CodedError, joinPath, type FileRef, type VaultPort } from "./execute";
 
 /** 保留項目の中身の出どころ。外部のファイルだけを渡す（保存済みの撮影・録音は getFile で引く）。 */
@@ -63,8 +64,8 @@ export class ObsidianPort implements VaultPort {
     return this.app.vault.getFileByPath(normalizePath(path));
   }
 
-  link(f: FileRef, notePath: string, embed: boolean): string {
-    const link = this.app.fileManager.generateMarkdownLink(this.file(f), normalizePath(notePath));
+  link(f: FileRef, notePath: string, embed: boolean, alias?: string): string {
+    const link = this.app.fileManager.generateMarkdownLink(this.file(f), normalizePath(notePath), undefined, alias);
     return embed && !link.startsWith("!") ? "!" + link : link;
   }
 
@@ -75,6 +76,53 @@ export class ObsidianPort implements VaultPort {
   trash(f: FileRef): Promise<void> {
     return this.app.fileManager.trashFile(this.file(f));
   }
+
+  /**
+   * デスクトップで大きなファイルを、メモリに読み込まずに写す。
+   * Vault API には「ファイルから写す」操作が無いため、ここだけは端末上のパスを使う
+   * （FileSystemAdapter.getFullPath）。写した後、Vault が見つけるのを待って TFile として返す。
+   * 見つからなければ写したものを消し、null（通常の保存）に戻す。
+   */
+  async copyExternal(itemId: string, path: string): Promise<TFile | null> {
+    const file = this.source(itemId);
+    if (!file || file.size < STREAM_COPY_MIN_BYTES) return null;
+    const src = pathOfFile(file);
+    const adapter: unknown = this.app.vault.adapter; // rules-allow: adapter
+    if (!src || !(adapter instanceof FileSystemAdapter)) return null;
+    const normalized = normalizePath(path);
+    await ensureFolder(this.app, parentFolderOf(normalized));
+    const dest = adapter.getFullPath(normalized);
+    if (!(await copyFileExclusive(src, dest))) return null;
+    const found = await waitForFile(this.app, normalized, 15000);
+    if (!found) {
+      await removeFile(dest).catch(() => undefined);
+      return null;
+    }
+    return found;
+  }
+
+  readRelative(itemId: string, relativePath: string): Promise<ArrayBuffer | null> {
+    const file = this.source(itemId);
+    return file ? readRelativeTo(file, relativePath) : Promise.resolve(null);
+  }
+}
+
+/** Vault にファイルが現れるのを待つ（外から写したファイルの取り込み）。 */
+function waitForFile(app: App, path: string, timeoutMs: number): Promise<TFile | null> {
+  const now = app.vault.getFileByPath(path);
+  if (now) return Promise.resolve(now);
+  return new Promise((resolve) => {
+    const win = activeWindow;
+    const ref = app.vault.on("create", (f) => {
+      if (f instanceof TFile && f.path === path) done(f);
+    });
+    const timer = win.setTimeout(() => done(app.vault.getFileByPath(path)), timeoutMs);
+    function done(f: TFile | null) {
+      win.clearTimeout(timer);
+      app.vault.offref(ref);
+      resolve(f);
+    }
+  });
 }
 
 /** ノートの保存先：設定のフォルダ、なければ getNewFileParent('')（2章）。 */

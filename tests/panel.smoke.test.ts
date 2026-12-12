@@ -9,6 +9,7 @@ import { DEFAULT_SETTINGS, type QuickDropSettings } from "../src/settings";
 import { DropPanel } from "../src/ui/panel";
 import { NewTabInjector } from "../src/ui/injector";
 import { resolveNoteFolder } from "../src/run/obsidianPort";
+import { PendingStore } from "../src/ui/pending";
 
 function fakePlugin(app: FakeApp, overrides: Partial<QuickDropSettings> = {}) {
   const i18n = new Translator("ja");
@@ -21,6 +22,9 @@ function fakePlugin(app: FakeApp, overrides: Partial<QuickDropSettings> = {}) {
     settings: { ...DEFAULT_SETTINGS, ...overrides },
     devLog: {},
     creationOrder: "attachments-first" as const,
+    pending: new PendingStore(overrides.mergeDefault ?? false),
+    saved: 0,
+    saveSettings: async () => void plugin.saved++,
     noteFolder: () => resolveNoteFolder(app as never, plugin.settings.noteFolder),
     addChild: (c: Component) => parent.addChild(c),
     removeChild: (c: Component) => parent.removeChild(c),
@@ -179,7 +183,7 @@ describe("ドロップから作成まで", () => {
     expect(notices).toContain("一覧に既にある1件のファイルを飛ばしました");
     expect(notices).toContain("フォルダ1件を除きました");
     zone.dispatchEvent(fileDrag("drop", [], {}));
-    expect(notices).toContain("ここにはファイルだけをドロップできます");
+    expect(notices).toContain("追加できるものがドロップされませんでした");
   });
 
   it("無効なタグがあると作成ボタンを押せず、赤字で示す", () => {

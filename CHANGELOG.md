@@ -2,6 +2,9 @@
 
 All notable changes to Quick Drop. Versions follow the release tags on GitHub.
 
+## 0.2.2 — 2026-12-15
+- Fixed: the two “Uses document.createElement instead of Obsidian's createEl helpers” warnings in the HEIC to JPEG conversion. Nothing changes in how Quick Drop works.
+
 ## 0.2.1 — 2026-12-15
 
 ### Changed

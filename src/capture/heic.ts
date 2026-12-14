@@ -2,6 +2,7 @@
 // Obsidian は HEIC を埋め込めないため、変換できればノートに写真が表示される。
 // 変換できるかは端末しだい（iOS・iPadOS・macOS の WebKit は読めるが、Chromium の Electron は読めない）。
 // 変換できなければ null を返し、呼び出し側は元のまま（リンクとして）扱う。元のファイルは変えない。
+// img と canvas は画面に置かず変換にだけ使うので、Obsidian の createEl() で作る（どの document で作っても同じ）。
 
 import { splitExtension } from "../plan/kinds";
 
@@ -21,7 +22,7 @@ async function decode(win: Window, blob: Blob): Promise<CanvasImageSource & { wi
   }
   const url = URL.createObjectURL(blob);
   try {
-    const img = win.document.createElement("img");
+    const img = createEl("img");
     img.src = url;
     await img.decode();
     return img.naturalWidth > 0 ? Object.assign(img, { width: img.naturalWidth, height: img.naturalHeight }) : null;
@@ -35,7 +36,7 @@ async function decode(win: Window, blob: Blob): Promise<CanvasImageSource & { wi
 export async function convertHeicToJpeg(win: Window, file: File): Promise<File | null> {
   const image = await decode(win, file);
   if (!image || image.width === 0 || image.height === 0) return null;
-  const canvas = win.document.createElement("canvas");
+  const canvas = createEl("canvas");
   canvas.width = image.width;
   canvas.height = image.height;
   const ctx = canvas.getContext("2d");

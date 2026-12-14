@@ -2,6 +2,9 @@
 
 Quick Drop の主な変更。版は GitHub のリリースのタグに合わせています。
 
+## 0.2.2 — 2026-12-15
+- 修正：HEICからJPEGへの変換で出ていた警告「Uses document.createElement instead of Obsidian's createEl helpers」2件。Quick Dropの動きは変わりません。
+
 ## 0.2.1 — 2026-12-15
 
 ### 変更

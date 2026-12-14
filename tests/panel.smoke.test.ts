@@ -196,6 +196,20 @@ describe("ドロップから作成まで", () => {
     expect($(".quick-drop-tag-error").textContent).toBe("使えないタグ：#1984");
   });
 
+  it("WebKitの確定のEnter（isComposing は false、keyCode は 229）では作らない", async () => {
+    const { $ } = setup();
+    $(".quick-drop-zone").dispatchEvent(fileDrag("drop", [mkFile("a.png")]));
+    const title = $<HTMLInputElement>(".quick-drop-title-wrap input");
+    // keyCode は非推奨の型なので、型を通さずに渡す（実装が見ている値そのもの）。
+    const webkitCommit: Record<string, unknown> = { key: "Enter", isComposing: false, keyCode: 229 };
+    title.dispatchEvent(new KeyboardEvent("keydown", webkitCommit));
+    await flush();
+    expect(app.files.has("a.md")).toBe(false);
+    title.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
+    await flush();
+    expect(app.files.has("a.md")).toBe(true);
+  });
+
   it("変換中のEnterでは作らず、確定後のEnterで作る", async () => {
     const { $ } = setup();
     $(".quick-drop-zone").dispatchEvent(fileDrag("drop", [mkFile("a.png")]));

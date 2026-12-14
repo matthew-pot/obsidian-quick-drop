@@ -216,7 +216,9 @@ export class DropPanel extends Component {
     this.registerDomEvent(this.memoInput, "input", () => this.onDraftInput());
     for (const input of [this.titleInput, this.tagsInput]) {
       this.registerDomEvent(input, "keydown", (e) => {
-        // 日本語などの変換を確定するEnterでは作らない（6章）。
+        // 日本語などの変換を確定するEnterでは作らない。
+        // WebKit（iPhone・iPad）では compositionend が先に届き、確定のEnterで isComposing が false になる。
+        // そのときも keyCode は 229（入力メソッドが処理中）なので、これも見る。非推奨の警告は承知で残す。
         if (e.key !== "Enter" || e.isComposing || e.keyCode === 229) return;
         e.preventDefault();
         this.createAll();

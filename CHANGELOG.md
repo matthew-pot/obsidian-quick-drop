@@ -2,7 +2,7 @@
 
 All notable changes to Quick Drop. Versions follow the release tags on GitHub.
 
-## Unreleased
+## 0.2.1 — 2026-12-15
 
 ### Changed
 - The hint under the drop area is now just “Text can be pasted too.” on both desktop and mobile. It no longer mentions folders, which can't be added on mobile.

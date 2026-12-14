@@ -14,7 +14,7 @@ export const uk: Dictionary = {
 
   "zone.hint": "Перетягніть файли сюди",
   "zone.hintMobile": "Торкніться +, щоб додати файли",
-  "zone.hintMore": "Теки, посилання й текст теж підходять, а ще можна вставити.",
+  "zone.hintMore": "Текст теж можна вставити.",
   "zone.add": "Додати файли",
   "menu.choose": "Вибрати файли",
   "menu.photo": "Зробити фото",

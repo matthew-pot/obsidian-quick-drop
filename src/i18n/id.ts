@@ -12,7 +12,7 @@ export const id: Dictionary = {
 
   "zone.hint": "Letakkan file di sini",
   "zone.hintMobile": "Ketuk + untuk menambahkan file",
-  "zone.hintMore": "Folder, tautan, dan teks juga bisa, dan Anda bisa menempel.",
+  "zone.hintMore": "Teks juga bisa ditempel.",
   "zone.add": "Tambahkan file",
   "menu.choose": "Pilih file",
   "menu.photo": "Ambil foto",

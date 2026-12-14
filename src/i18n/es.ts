@@ -10,7 +10,7 @@ export const es: Dictionary = {
   "command.paste": "Añadir desde el portapapeles",
   "zone.hint": "Suelta archivos aquí",
   "zone.hintMobile": "Toca + para añadir archivos",
-  "zone.hintMore": "También sirven carpetas, enlaces y texto, y puedes pegar.",
+  "zone.hintMore": "También puedes pegar texto.",
   "zone.add": "Añadir archivos",
   "menu.choose": "Elegir archivos",
   "menu.photo": "Tomar foto",

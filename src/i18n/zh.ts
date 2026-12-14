@@ -10,7 +10,7 @@ export const zh: Dictionary = {
   "command.paste": "从剪贴板添加",
   "zone.hint": "将文件拖放到此处",
   "zone.hintMobile": "点按 + 添加文件",
-  "zone.hintMore": "也可以添加文件夹、链接和文本，还可以粘贴。",
+  "zone.hintMore": "也可以粘贴文本。",
   "zone.add": "添加文件",
   "menu.choose": "选择文件",
   "menu.photo": "拍照",

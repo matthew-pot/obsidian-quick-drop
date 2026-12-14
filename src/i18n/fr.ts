@@ -10,7 +10,7 @@ export const fr: Dictionary = {
   "command.paste": "Ajouter depuis le presse-papiers",
   "zone.hint": "Déposez des fichiers ici",
   "zone.hintMobile": "Touchez + pour ajouter des fichiers",
-  "zone.hintMore": "Les dossiers, liens et textes fonctionnent aussi, et vous pouvez coller.",
+  "zone.hintMore": "Vous pouvez aussi coller du texte.",
   "zone.add": "Ajouter des fichiers",
   "menu.choose": "Choisir des fichiers",
   "menu.photo": "Prendre une photo",

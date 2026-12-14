@@ -12,7 +12,7 @@ export const en = {
 
   "zone.hint": "Drop files here",
   "zone.hintMobile": "Tap + to add files",
-  "zone.hintMore": "Folders, links and text work too, and you can paste.",
+  "zone.hintMore": "Text can be pasted too.",
   "zone.add": "Add files",
   "menu.choose": "Choose files",
   "menu.photo": "Take photo",

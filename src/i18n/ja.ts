@@ -10,7 +10,7 @@ export const ja: Dictionary = {
 
   "zone.hint": "ファイルをここにドロップ",
   "zone.hintMobile": "＋からファイルを追加",
-  "zone.hintMore": "フォルダ・リンク・文字も入れられます。貼り付けもできます。",
+  "zone.hintMore": "テキストも貼り付けられます。",
   "zone.add": "ファイルを追加",
   "menu.choose": "ファイルを選択",
   "menu.photo": "写真を撮る",

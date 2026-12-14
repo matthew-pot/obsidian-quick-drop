@@ -10,7 +10,7 @@ export const ptBR: Dictionary = {
   "command.paste": "Adicionar da área de transferência",
   "zone.hint": "Solte arquivos aqui",
   "zone.hintMobile": "Toque em + para adicionar arquivos",
-  "zone.hintMore": "Pastas, links e texto também funcionam, e você pode colar.",
+  "zone.hintMore": "Você também pode colar texto.",
   "zone.add": "Adicionar arquivos",
   "menu.choose": "Escolher arquivos",
   "menu.photo": "Tirar foto",

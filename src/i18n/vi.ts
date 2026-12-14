@@ -13,7 +13,7 @@ export const vi: Dictionary = {
 
   "zone.hint": "Thả tệp vào đây",
   "zone.hintMobile": "Chạm vào + để thêm tệp",
-  "zone.hintMore": "Cũng có thể thêm thư mục, liên kết và văn bản, và bạn có thể dán.",
+  "zone.hintMore": "Bạn cũng có thể dán văn bản.",
   "zone.add": "Thêm tệp",
   "menu.choose": "Chọn tệp",
   "menu.photo": "Chụp ảnh",

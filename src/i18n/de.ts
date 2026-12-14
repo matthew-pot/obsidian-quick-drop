@@ -10,7 +10,7 @@ export const de: Dictionary = {
   "command.paste": "Aus der Zwischenablage hinzufügen",
   "zone.hint": "Dateien hier ablegen",
   "zone.hintMobile": "Tippe auf +, um Dateien hinzuzufügen",
-  "zone.hintMore": "Ordner, Links und Text funktionieren auch, und du kannst einfügen.",
+  "zone.hintMore": "Text kannst du auch einfügen.",
   "zone.add": "Dateien hinzufügen",
   "menu.choose": "Dateien auswählen",
   "menu.photo": "Foto aufnehmen",

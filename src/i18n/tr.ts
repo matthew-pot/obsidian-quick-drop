@@ -12,7 +12,7 @@ export const tr: Dictionary = {
 
   "zone.hint": "Dosyaları buraya bırakın",
   "zone.hintMobile": "Dosya eklemek için + simgesine dokunun",
-  "zone.hintMore": "Klasörler, bağlantılar ve metin de eklenebilir; yapıştırabilirsiniz de.",
+  "zone.hintMore": "Metin de yapıştırabilirsiniz.",
   "zone.add": "Dosya ekle",
   "menu.choose": "Dosya seç",
   "menu.photo": "Fotoğraf çek",

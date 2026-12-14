@@ -10,7 +10,7 @@ export const ko: Dictionary = {
   "command.paste": "클립보드에서 추가",
   "zone.hint": "여기에 파일을 놓으세요",
   "zone.hintMobile": "+를 눌러 파일 추가",
-  "zone.hintMore": "폴더, 링크, 텍스트도 넣을 수 있고 붙여넣기도 됩니다.",
+  "zone.hintMore": "텍스트도 붙여넣을 수 있습니다.",
   "zone.add": "파일 추가",
   "menu.choose": "파일 선택",
   "menu.photo": "사진 찍기",

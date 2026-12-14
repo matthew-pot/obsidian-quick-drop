@@ -96,7 +96,7 @@
   color: var(--text-normal);
   font-size: var(--font-ui-small);
 }
-/* 補足（フォルダ・リンク・文字・貼り付け） */
+/* 補足（テキストの貼り付け） */
 .quick-drop-hint-more {
   color: var(--text-muted);
   font-size: var(--font-ui-smaller);

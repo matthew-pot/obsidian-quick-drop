@@ -10,7 +10,7 @@ export const it: Dictionary = {
   "command.paste": "Aggiungi dagli appunti",
   "zone.hint": "Trascina qui i file",
   "zone.hintMobile": "Tocca + per aggiungere file",
-  "zone.hintMore": "Funzionano anche cartelle, link e testo, e puoi incollare.",
+  "zone.hintMore": "Puoi anche incollare testo.",
   "zone.add": "Aggiungi file",
   "menu.choose": "Scegli file",
   "menu.photo": "Scatta una foto",

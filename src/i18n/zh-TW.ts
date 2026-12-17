@@ -36,6 +36,7 @@ export const zhTW: Dictionary = {
   "progress": "正在建立 {done}/{total}…",
   "notice.created": "已建立 {count} 則筆記",
   "notice.partial": "{total} 則中已建立 {ok} 則，{failed} 則失敗，原因見清單。",
+  "notice.createFailed": "無法建立筆記：{error}",
   "notice.leftovers": "無法復原以下檔案：{paths}",
   "notice.duplicates": "已略過清單中已有的 {count} 個檔案",
   "notice.folders": "已略過 {count} 個資料夾",

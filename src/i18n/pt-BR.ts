@@ -36,6 +36,7 @@ export const ptBR: Dictionary = {
   "progress": "Criando {done}/{total}…",
   "notice.created": { one: "{count} nota criada", other: "{count} notas criadas" },
   "notice.partial": "{ok} de {total} criadas. {failed} falharam; veja a lista.",
+  "notice.createFailed": "Não foi possível criar a nota: {error}",
   "notice.leftovers": "Não foi possível remover estes arquivos: {paths}",
   "notice.duplicates": {
     one: "{count} arquivo que já está na lista foi ignorado",

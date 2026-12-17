@@ -36,6 +36,7 @@ export const ko: Dictionary = {
   "progress": "만드는 중 {done}/{total}…",
   "notice.created": "노트 {count}개를 만들었습니다",
   "notice.partial": "{total}개 중 {ok}개를 만들었고 {failed}개는 실패했습니다. 목록을 확인하세요.",
+  "notice.createFailed": "노트를 만들지 못했습니다: {error}",
   "notice.leftovers": "다음 파일을 되돌리지 못했습니다: {paths}",
   "notice.duplicates": "목록에 이미 있는 파일 {count}개를 건너뛰었습니다",
   "notice.folders": "폴더 {count}개를 건너뛰었습니다",

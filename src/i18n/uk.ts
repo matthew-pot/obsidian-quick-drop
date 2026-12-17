@@ -47,6 +47,7 @@ export const uk: Dictionary = {
     other: "Створено {count} нотатки",
   },
   "notice.partial": "Створено {ok} з {total}. Не вдалося: {failed}; див. список.",
+  "notice.createFailed": "Не вдалося створити нотатку: {error}",
   "notice.leftovers": "Не вдалося прибрати ці файли: {paths}",
   "notice.duplicates": {
     one: "Пропущено {count} файл, який уже є у списку",

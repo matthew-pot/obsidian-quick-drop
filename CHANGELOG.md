@@ -2,6 +2,12 @@
 
 All notable changes to Quick Drop. Versions follow the release tags on GitHub.
 
+## 0.3.0 — 2026-12-17
+
+### Added
+- **Notes without files**: with nothing in the list, a title or a memo is enough to create a note. Press **Create note**, press Enter in the title or tag field, or use the command *Create notes from the list*. With only a memo, the note is titled from its first line. Tags alone do not create a note.
+- If the note template has no `{{memo}}`, the memo of a note without files goes where `{{content}}` is (or at the end), so it is never lost.
+
 ## 0.2.2 — 2026-12-15
 - Fixed: the two “Uses document.createElement instead of Obsidian's createEl helpers” warnings in the HEIC to JPEG conversion. Nothing changes in how Quick Drop works.
 

@@ -4,7 +4,7 @@ Drop files onto Obsidian's new tab — or paste, take a photo or record audio �
 
 ![Quick Drop demo: dropping a photo onto the new tab to make a tagged note, then combining an audio file, a PDF and an image into one note](docs/quick-drop-demo.gif)
 
-> Status: 0.2.0, listed in the community plugins. See [CHANGELOG.md](CHANGELOG.md) for what has changed.
+> Status: 0.3.0, listed in the community plugins. See [CHANGELOG.md](CHANGELOG.md) for what has changed.
 
 ## Installation
 
@@ -17,6 +17,7 @@ Download `main.js`, `manifest.json` and `styles.css` from the [latest release](h
 - **Folders** dropped there add the files inside them. **Links and text** dragged from a browser or another app can be dropped too, and become part of the note's body.
 - **Paste** (⌘V / Ctrl+V) images, files, links or text while Quick Drop's tab is active, or use **+ › Paste from clipboard**.
 - The list, title, tags and memo stay when you open a note in the tab or switch tabs. Photos and recordings in the list are remembered even after Obsidian restarts.
+- **No files** → a title or a memo is enough to create a note. With only a memo, the note is titled from its first line.
 - **One file** → one note named after the file.
 - **Several files** with *Combine multiple files into one note* on → one note that embeds them all, titled with the date and time unless you type a title.
 - **Several files** with it off → one note per file, each named after its file. The title field is masked to show this.

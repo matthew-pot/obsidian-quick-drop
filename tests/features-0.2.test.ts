@@ -257,6 +257,17 @@ describe("実行：メモ・テンプレート・元の日時", () => {
     expect(text(v, "旅.md")).toBe("---\n{}\n---\n楽しかった\n\n![[att/p.png]]\n\nhttps://e.com\n");
   });
 
+  it.each([
+    ["# {{title}}\n{{memo}}\n{{content}}", "# 題\nひとこと\n"],
+    ["# {{title}}\n{{content}}\n以上", "# 題\nひとこと\n以上\n"],
+    ["# {{title}}", "# 題\n\nひとこと\n"],
+  ])("ファイルなし：テンプレート %j でもメモは1度だけ入る", async (template, body) => {
+    const v = new MiniVault();
+    const plan = buildPlan({ items: [], merge: false, title: "題", memo: "ひとこと", autoTitle: "auto", existingNames: [] });
+    await executePlan(v, plan, { noteFolder: "", tags: [], created: null, order: "note-first", memo: "ひとこと", template });
+    expect(text(v, "題.md")).toBe(`---\n{}\n---\n${body}`);
+  });
+
   it("テンプレートと単位ごとの created を使う", async () => {
     const v = new MiniVault();
     v.sources.set("a", "img");

@@ -40,6 +40,7 @@ export const tr: Dictionary = {
 
   "notice.created": "{count} not oluşturuldu",
   "notice.partial": "{total} nottan {ok} tanesi oluşturuldu. {failed} tanesi başarısız oldu; listeye bakın.",
+  "notice.createFailed": "Not oluşturulamadı: {error}",
   "notice.leftovers": "Şu dosyalar kaldırılamadı: {paths}",
   "notice.duplicates": "Listede zaten bulunan {count} dosya atlandı",
   "notice.folders": "{count} klasör atlandı",

@@ -15,6 +15,13 @@ export interface TemplateVars {
 
 const CONTENT = /\{\{\s*(content|attachments)\s*\}\}/i;
 
+const MEMO = /\{\{\s*memo(?::[^}]*)?\s*\}\}/i;
+
+/** テンプレートに {{memo}} があるか。 */
+export function templateUsesMemo(template: string): boolean {
+  return MEMO.test(template);
+}
+
 /**
  * テンプレートの差し込み。使えるもの：
  * {{title}} {{content}}（別名 {{attachments}}） {{memo}} {{tags}} {{source}} {{date}} {{time}} {{date:書式}}

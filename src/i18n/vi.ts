@@ -41,6 +41,7 @@ export const vi: Dictionary = {
 
   "notice.created": "Đã tạo {count} ghi chú",
   "notice.partial": "Đã tạo {ok}/{total}. {failed} thất bại; xem danh sách.",
+  "notice.createFailed": "Không thể tạo ghi chú: {error}",
   "notice.leftovers": "Không thể xóa các tệp sau: {paths}",
   "notice.duplicates": "Đã bỏ qua {count} tệp đã có trong danh sách",
   "notice.folders": "Đã bỏ qua {count} thư mục",

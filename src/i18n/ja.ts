@@ -38,6 +38,7 @@ export const ja: Dictionary = {
 
   "notice.created": "{count}件のノートを作成しました",
   "notice.partial": "{total}件中{ok}件を作成、{failed}件は失敗しました。理由は一覧に示しています。",
+  "notice.createFailed": "ノートを作成できませんでした：{error}",
   "notice.leftovers": "次のファイルを取り消せませんでした：{paths}",
   "notice.duplicates": "一覧に既にある{count}件のファイルを飛ばしました",
   "notice.folders": "フォルダ{count}件を除きました",

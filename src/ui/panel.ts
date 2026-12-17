@@ -12,7 +12,7 @@ import { exifDateFromJpeg } from "../plan/exif";
 import { formatSize, iconForKind } from "../plan/format";
 import { classify, splitExtension } from "../plan/kinds";
 import { joinName, makeName } from "../plan/names";
-import { buildPlan, fingerprint, isTitleMasked, largeItems, type PlanItem, type PlannedUnit } from "../plan/plan";
+import { buildPlan, fingerprint, hasNoteText, isTitleMasked, largeItems, type PlanItem, type PlannedUnit } from "../plan/plan";
 import { parseTags, pushRecentTags } from "../plan/tags";
 import { isUrl, textBytes, textsFromTransfer, titleForText } from "../plan/text";
 import { pathOfFile, STREAM_COPY_MIN_BYTES } from "../run/desktop";
@@ -648,10 +648,14 @@ export class DropPanel extends Component {
 
   // ---- 作成 ----
 
-  /** 一覧のすべてからノートを作る（ボタン、Enter、コマンド「一覧からノートを作成」）。 */
+  /**
+   * 一覧のすべてからノートを作る（ボタン、Enter、コマンド「一覧からノートを作成」）。
+   * 一覧が空なら、タイトルとメモだけでノートを1つ作る。
+   */
   createAll(): void {
     const store = this.store;
-    if (store.creating || store.entries.length === 0) return;
+    if (this.el.isConnected) this.syncDraft();
+    if (!store.canCreate) return;
     this.enqueue(
       store.entries.map((e) => e.id),
       false,
@@ -739,15 +743,19 @@ export class DropPanel extends Component {
     return times.length > 0 ? Math.min(...times) : Date.now();
   }
 
+  /** ids が空なら、ファイルなしでタイトルとメモからノートを作る。 */
   private async create(ids: string[], instant: boolean): Promise<void> {
     const { app, settings } = this.plugin;
     const store = this.store;
     const t = this.t;
     const targets = store.entries.filter((e) => ids.includes(e.id));
-    if (targets.length === 0) return;
+    const draftOnly = ids.length === 0;
+    if (!draftOnly && targets.length === 0) return;
 
     if (this.el.isConnected) this.syncDraft();
     const draft = { ...store.draft };
+    // 連打の2回目は、1回目の作成で入力が空に戻っているのでここで止まる
+    if (draftOnly && !hasNoteText(draft)) return;
     const parsed = parseTags(draft.tags);
     if (parsed.invalid.length > 0) {
       // 5.7：タグが無効なら作成せず、保留リストに残してタグ欄の誤りを示す
@@ -782,6 +790,7 @@ export class DropPanel extends Component {
         merge,
         // マスク中のタイトルは使わない。すぐ作成では入力を渡し、使わなかったことを知らせる（5.7）
         title: masked && !instant ? "" : draft.title,
+        memo: draft.memo,
         autoTitle: formatNow(settings.autoTitleFormat),
         existingNames: namesInFolder(app, folder),
       });
@@ -818,13 +827,21 @@ export class DropPanel extends Component {
       });
     } catch (e) {
       for (const entry of targets) entry.error = this.describeError(e);
-      new Notice(t("notice.partial", { ok: 0, total: targets.length, failed: targets.length }));
+      // ファイルなしでは理由を示す行が一覧に無いので、通知に出す
+      if (draftOnly) this.announce(t("notice.createFailed", { error: this.describeError(e) }));
+      else new Notice(t("notice.partial", { ok: 0, total: targets.length, failed: targets.length }));
     } finally {
       store.creating = false;
       this.setProgress(null, 0);
       store.changed();
     }
     if (results.length > 0) await this.finish(results, parsed.tags);
+  }
+
+  /** 通知に出し、読み上げにも渡す。 */
+  private announce(message: string): void {
+    new Notice(message);
+    this.liveEl.setText(message);
   }
 
   private async finish(results: UnitResult[], usedTags: string[]) {
@@ -847,18 +864,23 @@ export class DropPanel extends Component {
       this.plugin.saveSettings().catch((e: unknown) => console.error("Quick Drop: could not save settings", e));
     }
 
+    // タイトルやメモだけで作ったノート（作成単位は1つだけ）
+    const draftOnly = results.every((r) => r.unit.itemIds.length === 0);
     let message: string;
     if (failed.length === 0) {
       message = t("notice.created", { count: ok.length });
-      if (store.entries.length === 0) {
+      // 作成中にファイルが追加されても、使い終えた入力は残さない
+      if (store.entries.length === 0 || draftOnly) {
         // 全部成功したらタイトル・タグ・メモを空にし、チェックボックスを初期状態に戻す（3.4）
         store.resetDraft(settings.mergeDefault);
       }
+    } else if (draftOnly) {
+      const r = failed[0]!;
+      message = t("notice.createFailed", { error: this.errorLabel(r.errorCode, r.errorPath, r.error ?? "") });
     } else {
       message = t("notice.partial", { ok: ok.length, total: results.length, failed: failed.length });
     }
-    new Notice(message);
-    this.liveEl.setText(message);
+    this.announce(message);
     const leftovers = failed.flatMap((r) => r.leftovers);
     if (leftovers.length > 0) new Notice(t("notice.leftovers", { paths: leftovers.join(", ") }), 15000);
     store.changed();
@@ -942,7 +964,7 @@ export class DropPanel extends Component {
     this.tagErrorEl.setText(invalid ? t("tags.invalid", { tags: parsed.invalid.join(" ") }) : "");
     this.tagsInput.toggleClass("is-invalid", invalid);
 
-    this.createBtn.disabled = store.creating || store.entries.length === 0 || invalid;
+    this.createBtn.disabled = !store.canCreate || invalid;
     this.clearBtn.disabled = store.creating || store.entries.length === 0;
   }
 }

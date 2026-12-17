@@ -40,6 +40,7 @@ export const en = {
 
   "notice.created": { one: "Created {count} note", other: "Created {count} notes" },
   "notice.partial": "Created {ok} of {total}. {failed} failed; see the list.",
+  "notice.createFailed": "Could not create the note: {error}",
   "notice.leftovers": "Could not remove these files: {paths}",
   "notice.duplicates": {
     one: "Skipped {count} file that is already in the list",

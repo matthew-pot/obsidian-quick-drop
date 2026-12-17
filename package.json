@@ -1,6 +1,6 @@
 {
   "name": "obsidian-quick-drop",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "description": "Drop files onto the new tab to turn them into notes.",
   "main": "main.js",
   "private": true,

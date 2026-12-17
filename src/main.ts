@@ -86,7 +86,7 @@ export default class QuickDropPlugin extends Plugin {
       id: "create-notes",
       name: this.t("command.create"),
       checkCallback: (checking) => {
-        if (this.pending.creating || this.pending.entries.length === 0) return false;
+        if (!this.pending.canCreate) return false;
         if (!checking) void this.openQuickDrop().then((panel) => panel?.createAll());
         return true;
       },

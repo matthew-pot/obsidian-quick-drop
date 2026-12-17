@@ -266,6 +266,67 @@ describe("ドロップから作成まで", () => {
   });
 });
 
+describe("タイトルかメモだけで作成", () => {
+  const type = (el: HTMLInputElement | HTMLTextAreaElement, value: string) => {
+    el.value = value;
+    el.dispatchEvent(new Event("input"));
+  };
+
+  it("タイトルかメモを入れるとボタンを押せる。空白やタグだけでは押せない", () => {
+    const { $ } = setup();
+    const btn = $<HTMLButtonElement>(".mod-cta");
+    const title = $<HTMLInputElement>(".quick-drop-title-wrap input");
+    expect(btn.disabled).toBe(true);
+    type(title, "  ");
+    expect(btn.disabled).toBe(true);
+    type(host.querySelectorAll<HTMLInputElement>(".quick-drop-field input")[1]!, "#旅行");
+    expect(btn.disabled).toBe(true);
+    type(title, "題");
+    expect(btn.disabled).toBe(false);
+    type(title, "");
+    type($<HTMLTextAreaElement>("textarea"), "メモ");
+    expect(btn.disabled).toBe(false);
+  });
+
+  it("タイトルだけでEnterを押すと、タグ付きのノートを作って開き、入力を空に戻す", async () => {
+    const { $ } = setup({ writeCreated: false });
+    const title = $<HTMLInputElement>(".quick-drop-title-wrap input");
+    type(title, "買い物");
+    type(host.querySelectorAll<HTMLInputElement>(".quick-drop-field input")[1]!, "#家");
+    title.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
+    await flush();
+    expect(app.text("買い物.md")).toBe('---\n{"tags":["家"]}\n---\n');
+    expect(opened.map((f) => f.path)).toEqual(["買い物.md"]);
+    expect(title.value).toBe("");
+    expect($<HTMLButtonElement>(".mod-cta").disabled).toBe(true);
+  });
+
+  it("メモだけなら最初の行がタイトルになり、連打しても1つだけ作る", async () => {
+    const { $ } = setup({ writeCreated: false });
+    type($<HTMLTextAreaElement>("textarea"), "牛乳を買う\n卵も");
+    const btn = $<HTMLButtonElement>(".mod-cta");
+    btn.click();
+    btn.click();
+    await flush();
+    expect([...app.files.keys()].filter((k) => k.endsWith(".md"))).toEqual(["牛乳を買う.md"]);
+    expect(app.text("牛乳を買う.md")).toBe("---\n{}\n---\n牛乳を買う\n卵も\n");
+  });
+
+  it("失敗したら理由を通知し、入力を残す", async () => {
+    const { $ } = setup();
+    app.vault.create = async () => {
+      throw new Error("disk full");
+    };
+    const title = $<HTMLInputElement>(".quick-drop-title-wrap input");
+    type(title, "題");
+    $<HTMLButtonElement>(".mod-cta").click();
+    await flush();
+    expect(notices).toEqual(["ノートを作成できませんでした：disk full"]);
+    expect(title.value).toBe("題");
+    expect($<HTMLButtonElement>(".mod-cta").disabled).toBe(false);
+  });
+});
+
 describe("5.7 ドロップしたらすぐ作成", () => {
   it("ドロップの直後に作り、入力したタイトルを使う", async () => {
     const { $ } = setup({ createOnDrop: true });

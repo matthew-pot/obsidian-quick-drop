@@ -29,8 +29,19 @@ describe("5.1 作られるノートの数とタイトル", () => {
     expect(plan.titleIgnored).toBe(ignored);
   });
 
-  it("0件なら何も作らない", () => {
-    expect(buildPlan({ items: [], merge: false, title: "x", autoTitle: AUTO, existingNames: [] }).units).toEqual([]);
+  it("0件でタイトルもメモも無ければ何も作らない", () => {
+    expect(buildPlan({ items: [], merge: false, title: " ", memo: "\n", autoTitle: AUTO, existingNames: [] }).units).toEqual([]);
+  });
+
+  it.each([
+    ["買い物", "", "買い物.md"],
+    ["買い物", "牛乳", "買い物 1.md"],
+    ["", "\n牛乳を買う\n卵も", "牛乳を買う.md"],
+    ["", "...", `${AUTO}.md`],
+  ])("0件でも タイトル=%j メモ=%j なら添付のないノートを1つ作る", (title, memo, note) => {
+    const existingNames = memo === "牛乳" ? ["買い物.md"] : [];
+    const plan = buildPlan({ items: [], merge: false, title, memo, autoTitle: AUTO, existingNames });
+    expect(plan).toEqual({ units: [{ itemIds: [], noteFileName: note, kind: "compose", attachments: [] }], titleIgnored: false });
   });
 
   it("まとめるときは受け取った順に埋め込む", () => {

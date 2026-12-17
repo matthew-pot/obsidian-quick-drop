@@ -36,6 +36,7 @@ export const zh: Dictionary = {
   "progress": "正在创建 {done}/{total}…",
   "notice.created": "已创建 {count} 篇笔记",
   "notice.partial": "{total} 篇中已创建 {ok} 篇，{failed} 篇失败，原因见列表。",
+  "notice.createFailed": "无法创建笔记：{error}",
   "notice.leftovers": "无法撤销以下文件：{paths}",
   "notice.duplicates": "已跳过列表中已有的 {count} 个文件",
   "notice.folders": "已跳过 {count} 个文件夹",

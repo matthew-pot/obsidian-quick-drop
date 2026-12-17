@@ -5,7 +5,7 @@ import { splitExtension } from "../plan/kinds";
 import { findLocalRefs, replaceRefs } from "../plan/mdlinks";
 import { joinName, makeName } from "../plan/names";
 import type { Plan, PlannedUnit } from "../plan/plan";
-import { composeBody, insertAfterFrontmatter, renderTemplate } from "../plan/template";
+import { composeBody, insertAfterFrontmatter, renderTemplate, templateUsesMemo } from "../plan/template";
 
 export interface FileRef {
   path: string;
@@ -192,8 +192,10 @@ async function runUnit(port: VaultPort, unit: PlannedUnit, opts: ExecuteOptions,
     parts.push(port.link(file, note ? note.path : notePath, a.embed));
   }
 
-  const content = parts.join("\n\n");
   const template = opts.template?.trim() ? opts.template : null;
+  // ファイルの無いノートではメモが唯一の中身なので、テンプレートに {{memo}} が無ければ {{content}} として入れる
+  const memoAsContent = template !== null && unit.itemIds.length === 0 && !templateUsesMemo(template);
+  const content = memoAsContent ? memo : parts.join("\n\n");
   const body = template
     ? renderTemplate(template, {
         title: baseName(unit.noteFileName),

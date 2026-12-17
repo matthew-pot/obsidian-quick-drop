@@ -40,6 +40,7 @@ export const id: Dictionary = {
 
   "notice.created": "{count} catatan dibuat",
   "notice.partial": "{ok} dari {total} dibuat. {failed} gagal; lihat daftar.",
+  "notice.createFailed": "Tidak dapat membuat catatan: {error}",
   "notice.leftovers": "File berikut tidak dapat dihapus: {paths}",
   "notice.duplicates": "{count} file yang sudah ada di daftar dilewati",
   "notice.folders": "{count} folder dilewati",

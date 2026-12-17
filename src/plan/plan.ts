@@ -22,6 +22,8 @@ export interface PlanInput {
   merge: boolean;
   /** タイトル欄の入力（そのまま） */
   title: string;
+  /** メモ欄の入力（そのまま）。ファイルが無いときだけ、ノートを作るかとタイトルを決めるのに使う */
+  memo?: string;
   /** 自動タイトル（日時を書式化した文字列） */
   autoTitle: string;
   /** ノートのフォルダに既にある名前（拡張子を含む） */
@@ -39,7 +41,7 @@ export type PlannedAttachment =
   | { itemId: string; mode: "text"; text: string; embed: false };
 
 export interface PlannedUnit {
-  /** この単位に含まれる保留項目 */
+  /** この単位に含まれる保留項目。タイトルやメモだけで作るノートでは空 */
   itemIds: string[];
   /** ノートのファイル名（.md を含む、連番済み） */
   noteFileName: string;
@@ -53,6 +55,11 @@ export interface Plan {
   units: PlannedUnit[];
   /** タイトル欄に入力があったのに、分けて作るため使わなかった */
   titleIgnored: boolean;
+}
+
+/** ファイルが無くても、タイトルかメモがあればノートを作れる（タグだけでは作らない）。 */
+export function hasNoteText(draft: { title: string; memo: string }): boolean {
+  return draft.title.trim() !== "" || draft.memo.trim() !== "";
 }
 
 /** 3.3：タイトル欄をマスクするか。 */
@@ -98,7 +105,13 @@ export function buildPlan(input: PlanInput): Plan {
   const title = input.title.trim();
   const { items } = input;
 
-  if (items.length === 0) return { units: [], titleIgnored: false };
+  if (items.length === 0) {
+    const memo = input.memo ?? "";
+    if (!hasNoteText({ title, memo })) return { units: [], titleIgnored: false };
+    // メモだけのときは、貼り付けた文字と同じ規則でタイトルを付ける
+    const noteFileName = noteName(title !== "" ? title : titleForText(memo), input.autoTitle, taken);
+    return { units: [{ itemIds: [], noteFileName, kind: "compose", attachments: [] }], titleIgnored: false };
+  }
 
   if (items.length === 1) {
     return { units: [singleUnit(items[0]!, title, input.autoTitle, taken)], titleIgnored: false };

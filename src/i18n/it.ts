@@ -36,6 +36,7 @@ export const it: Dictionary = {
   "progress": "Creazione {done}/{total}…",
   "notice.created": { one: "Creata {count} nota", other: "Create {count} note" },
   "notice.partial": "Create {ok} su {total}. {failed} non riuscite; vedi l’elenco.",
+  "notice.createFailed": "Impossibile creare la nota: {error}",
   "notice.leftovers": "Impossibile rimuovere questi file: {paths}",
   "notice.duplicates": {
     one: "Saltato {count} file già presente nell’elenco",

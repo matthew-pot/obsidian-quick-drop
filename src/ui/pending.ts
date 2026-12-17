@@ -4,6 +4,8 @@
 // ここに持たせることで、部品が作り直されても同じリストと下書きが戻る。
 // 撮影・録音（Vaultに保存済み）の項目は data.json にも書き、Obsidianを再起動しても戻す。
 
+import { hasNoteText } from "../plan/plan";
+
 export interface Entry {
   id: string;
   name: string;
@@ -75,6 +77,11 @@ export class PendingStore {
     private readonly persist: (captures: StoredCapture[]) => void = () => undefined,
   ) {
     this.draft = { title: "", tags: "", memo: "", merge: mergeDefault };
+  }
+
+  /** 今ノートを作れるか：一覧に項目があるか、タイトルかメモが入力されている。 */
+  get canCreate(): boolean {
+    return !this.creating && (this.entries.length > 0 || hasNoteText(this.draft));
   }
 
   subscribe(fn: () => void): () => void {

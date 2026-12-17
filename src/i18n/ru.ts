@@ -47,6 +47,7 @@ export const ru: Dictionary = {
     other: "Создано {count} заметки",
   },
   "notice.partial": "Создано {ok} из {total}. Не удалось: {failed}; см. список.",
+  "notice.createFailed": "Не удалось создать заметку: {error}",
   "notice.leftovers": "Не удалось убрать эти файлы: {paths}",
   "notice.duplicates": {
     one: "Пропущен {count} файл, который уже есть в списке",

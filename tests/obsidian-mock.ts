@@ -74,7 +74,7 @@ export function normalizePath(p: string) {
 export function setIcon(el: HTMLElement, name: string) {
   el.setAttribute("data-icon", name);
 }
-export const Platform = { isMobile: false, isDesktopApp: true, isMobileApp: false, isMacOS: true };
+export const Platform = { isMobile: false, isDesktopApp: true, isMobileApp: false, isIosApp: false, isMacOS: true };
 
 export class Notice {
   constructor(public message: string) {

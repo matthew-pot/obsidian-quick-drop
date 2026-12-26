@@ -2,6 +2,10 @@
 
 All notable changes to Quick Drop. Versions follow the release tags on GitHub.
 
+## 0.3.1 — 2026-12-26
+- Changed: on iPhone and iPad, the Enter that confirms a Japanese (or other) conversion in the title or tag field is recognized without the deprecated `keyCode`. It still does not create a note; the next Enter does.
+- Updated for the type definitions of Obsidian 1.16. Nothing else changes in how Quick Drop works.
+
 ## 0.3.0 — 2026-12-17
 
 ### Added

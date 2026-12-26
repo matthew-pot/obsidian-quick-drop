@@ -73,8 +73,9 @@ export class ObsidianPort implements VaultPort {
     return this.app.fileManager.processFrontMatter(this.file(f), fn);
   }
 
-  trash(f: FileRef): Promise<void> {
-    return this.app.fileManager.trashFile(this.file(f));
+  async trash(f: FileRef): Promise<void> {
+    // 戻り値は、型定義 1.16.0 で Promise<boolean> になった。ここでは使わない。
+    await this.app.fileManager.trashFile(this.file(f));
   }
 
   /**

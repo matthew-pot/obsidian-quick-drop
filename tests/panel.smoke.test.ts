@@ -3,7 +3,7 @@
 
 import { beforeEach, describe, expect, it } from "vitest";
 import { Blob as NodeBlob, File as NodeFile } from "node:buffer";
-import { Component, FakeApp, modals, notices, TFile } from "./obsidian-mock";
+import { Component, FakeApp, modals, notices, Platform, TFile } from "./obsidian-mock";
 import { Translator } from "../src/i18n";
 import { DEFAULT_SETTINGS, type QuickDropSettings } from "../src/settings";
 import { DropPanel } from "../src/ui/panel";
@@ -196,15 +196,47 @@ describe("ドロップから作成まで", () => {
     expect($(".quick-drop-tag-error").textContent).toBe("使えないタグ：#1984");
   });
 
-  it("WebKitの確定のEnter（isComposing は false、keyCode は 229）では作らない", async () => {
+  it("iPhone・iPadでは、変換の確定（compositionend）直後のEnterでは作らず、次のEnterで作る", async () => {
+    Platform.isIosApp = true;
+    try {
+      const { $ } = setup();
+      $(".quick-drop-zone").dispatchEvent(fileDrag("drop", [mkFile("a.png")]));
+      const title = $<HTMLInputElement>(".quick-drop-title-wrap input");
+      // WebKitの順序：compositionend の後に、isComposing が false の keydown が来る。
+      title.dispatchEvent(new CompositionEvent("compositionend"));
+      title.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", isComposing: false }));
+      await flush();
+      expect(app.files.has("a.md")).toBe(false);
+      title.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
+      await flush();
+      expect(app.files.has("a.md")).toBe(true);
+    } finally {
+      Platform.isIosApp = false;
+    }
+  });
+
+  it("iPhone・iPadでも、変換の確定から時間がたったEnterでは作る", async () => {
+    Platform.isIosApp = true;
+    try {
+      const { $ } = setup();
+      $(".quick-drop-zone").dispatchEvent(fileDrag("drop", [mkFile("a.png")]));
+      const title = $<HTMLInputElement>(".quick-drop-title-wrap input");
+      const ended = new CompositionEvent("compositionend");
+      Object.defineProperty(ended, "timeStamp", { value: ended.timeStamp - 2000 });
+      title.dispatchEvent(ended);
+      title.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
+      await flush();
+      expect(app.files.has("a.md")).toBe(true);
+    } finally {
+      Platform.isIosApp = false;
+    }
+  });
+
+  it("デスクトップでは、変換の確定直後のEnterでも作る", async () => {
     const { $ } = setup();
     $(".quick-drop-zone").dispatchEvent(fileDrag("drop", [mkFile("a.png")]));
     const title = $<HTMLInputElement>(".quick-drop-title-wrap input");
-    // keyCode は非推奨の型なので、型を通さずに渡す（実装が見ている値そのもの）。
-    const webkitCommit: Record<string, unknown> = { key: "Enter", isComposing: false, keyCode: 229 };
-    title.dispatchEvent(new KeyboardEvent("keydown", webkitCommit));
-    await flush();
-    expect(app.files.has("a.md")).toBe(false);
+    title.dispatchEvent(new CompositionEvent("compositionend"));
     title.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
     await flush();
     expect(app.files.has("a.md")).toBe(true);

@@ -72,6 +72,9 @@ async function filesInDirectory(dir: FileSystemDirectoryEntry, out: File[]): Pro
   }
 }
 
+/** 変換の確定から、これより短い間に来たEnterは、確定のEnterとみなす（iPhone・iPad） */
+const COMPOSITION_COMMIT_MS = 500;
+
 export class DropPanel extends Component {
   el!: HTMLElement;
   private dragDepth = 0;
@@ -215,11 +218,19 @@ export class DropPanel extends Component {
     this.registerDomEvent(this.tagsInput, "input", () => this.onDraftInput());
     this.registerDomEvent(this.memoInput, "input", () => this.onDraftInput());
     for (const input of [this.titleInput, this.tagsInput]) {
+      let composedAt = -Infinity;
+      this.registerDomEvent(input, "compositionend", (e) => {
+        composedAt = e.timeStamp;
+      });
       this.registerDomEvent(input, "keydown", (e) => {
         // 日本語などの変換を確定するEnterでは作らない。
+        if (e.key !== "Enter" || e.isComposing) return;
         // WebKit（iPhone・iPad）では compositionend が先に届き、確定のEnterで isComposing が false になる。
-        // そのときも keyCode は 229（入力メソッドが処理中）なので、これも見る。非推奨の警告は承知で残す。
-        if (e.key !== "Enter" || e.isComposing || e.keyCode === 229) return;
+        // そこで、確定の直後のEnterを1回だけ除く。ほかの環境では、確定のEnterは isComposing で分かる。
+        // 2つの時刻は前後することがあるので、差の絶対値で見る。
+        const commit = Platform.isIosApp && Math.abs(e.timeStamp - composedAt) < COMPOSITION_COMMIT_MS;
+        composedAt = -Infinity;
+        if (commit) return;
         e.preventDefault();
         this.createAll();
       });
